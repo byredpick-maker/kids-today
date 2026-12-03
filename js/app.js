@@ -1,0 +1,806 @@
+/* 아이와 오늘 어디가지? — app
+   정적 HTML/CSS/JS · 서버 없음 · localStorage 저장 */
+
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'kidsToday.v1';
+  var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var DEFAULT_BASE = { lat: 37.653096, lng: 126.895559, name: '삼송역', user: false };
+
+  var HEART_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>';
+
+  var state = {
+    view: 'explore',
+    radius: 'all',
+    base: Object.assign({}, DEFAULT_BASE),
+    filters: { kind: 'all', fee: 'all', parking: false, age: 'all', day: '' },
+    favorites: new Set(),
+    userPlaces: [],
+    photoDraft: null,
+    tags: new Set()
+  };
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ── 거리 계산 ── */
+  function haversine(a, b) {
+    var R = 6371;
+    var toRad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * toRad;
+    var dLng = (b.lng - a.lng) * toRad;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * toRad) * Math.cos(b.lat * toRad) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+
+  function distOf(place) {
+    return haversine(state.base, { lat: place.lat, lng: place.lng });
+  }
+
+  function fmtDist(km) {
+    if (km < 1) {
+      var m = Math.round(km * 1000 / 10) * 10;
+      return (m < 10 ? 10 : m) + 'm';
+    }
+    if (km < 10) return km.toFixed(1) + 'km';
+    return Math.round(km) + 'km';
+  }
+
+  function isOpenToday(place) {
+    return (place.closedDays || []).indexOf(new Date().getDay()) === -1;
+  }
+
+  /* ── 저장 ── */
+  function load() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      if (Array.isArray(raw.userPlaces)) state.userPlaces = raw.userPlaces.filter(function (p) { return p && p.id && p.name; });
+      if (Array.isArray(raw.favorites)) state.favorites = new Set(raw.favorites);
+      if (raw.filters && typeof raw.filters === 'object') Object.assign(state.filters, raw.filters);
+      if (raw.radius) state.radius = raw.radius;
+      if (raw.base && raw.base.user && typeof raw.base.lat === 'number') state.base = raw.base;
+    } catch (e) { /* 저장값이 깨졌으면 기본값으로 시작 */ }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        userPlaces: state.userPlaces,
+        favorites: Array.from(state.favorites),
+        filters: state.filters,
+        radius: state.radius,
+        base: state.base
+      }));
+      return true;
+    } catch (e) {
+      toast('저장 공간이 부족해요. 백업 후 사진 수를 줄여 주세요.');
+      return false;
+    }
+  }
+
+  /* ── 토스트 ── */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  /* ── 시트 ── */
+  function openSheet(id) {
+    var wrap = document.getElementById(id);
+    if (!wrap) return;
+    clearTimeout(wrap._hideTimer);
+    wrap.hidden = false;
+    document.body.classList.add('sheet-open');
+    requestAnimationFrame(function () { wrap.classList.add('open'); });
+  }
+
+  function closeSheet(id) {
+    var wrap = document.getElementById(id);
+    if (!wrap || wrap.hidden) return;
+    wrap.classList.remove('open');
+    wrap._hideTimer = setTimeout(function () { wrap.hidden = true; }, 240);
+    if (!$$('.sheet-wrap').some(function (w) { return !w.hidden && w.id !== id; })) {
+      document.body.classList.remove('sheet-open');
+    }
+  }
+
+  function closeAllSheets() {
+    $$('.sheet-wrap').forEach(function (w) { if (!w.hidden) closeSheet(w.id); });
+  }
+
+  /* ── 필터 ── */
+  function filterCount() {
+    var f = state.filters;
+    return (f.kind !== 'all' ? 1 : 0) + (f.fee !== 'all' ? 1 : 0) +
+      (f.parking ? 1 : 0) + (f.day !== '' ? 1 : 0) + (f.age !== 'all' ? 1 : 0);
+  }
+
+  function matches(place) {
+    var f = state.filters;
+    if (f.kind !== 'all' && place.kind !== f.kind) return false;
+    if (f.fee !== 'all' && place.fee !== f.fee) return false;
+    if (f.parking && !place.parking) return false;
+    if (f.day !== '' && (place.closedDays || []).indexOf(Number(f.day)) !== -1) return false;
+    if (f.age !== 'all' && (place.ages || []).indexOf(f.age) === -1) return false;
+    return true;
+  }
+
+  function resetFilters() {
+    state.filters = { kind: 'all', fee: 'all', parking: false, age: 'all', day: '' };
+  }
+
+  /* ── 렌더 ── */
+  function renderExplore() {
+    var all = (window.PLACES || []).map(function (p) {
+      return Object.assign({}, p, { distance: distOf(p) });
+    });
+    var places = all.filter(function (p) {
+      return state.radius === 'all' || p.distance <= Number(state.radius);
+    }).filter(matches).sort(function (a, b) { return a.distance - b.distance; });
+
+    $('#resultCount').textContent = places.length + '곳';
+
+    var list = $('#exploreList');
+    if (!places.length) {
+      list.innerHTML = emptyExplore(all);
+      return;
+    }
+    list.innerHTML = places.map(seedCard).join('');
+  }
+
+  function emptyExplore(all) {
+    var matching = all.filter(matches).sort(function (a, b) { return a.distance - b.distance; });
+    var nearest = matching[0];
+    var radiusOn = state.radius !== 'all';
+    var filtersOn = filterCount() > 0;
+    var hint;
+    if (radiusOn && nearest) {
+      hint = '반경 ' + state.radius + 'km 밖에 ' + esc(nearest.name) + '(' + fmtDist(nearest.distance) + ')가 있어요.';
+    } else if (radiusOn) {
+      hint = '반경 ' + state.radius + 'km 안에는 조건에 맞는 곳이 아직 없어요.';
+    } else if (filtersOn) {
+      hint = '필터를 하나씩 풀면 더 많이 보여요.';
+    } else {
+      hint = '가까운 곳부터 채워볼게요.';
+    }
+    return '<div class="empty">' +
+      '<div class="empty-ico">🧺</div>' +
+      '<h3>조건에 맞는 곳이 없어요</h3>' +
+      '<p>' + hint + '</p>' +
+      '<button type="button" class="btn ghost" data-empty-fix="' + (radiusOn ? 'radius' : filtersOn ? 'filters' : 'radius') + '">' +
+      (radiusOn ? '반경 전체로 보기' : filtersOn ? '필터 초기화' : '반경 전체로 보기') +
+      '</button></div>';
+  }
+
+  function badgeKind(p) {
+    return p.kind === 'indoor' ? '<span class="badge indoor">실내</span>' : '<span class="badge outdoor">야외</span>';
+  }
+
+  function seedCard(p) {
+    var fav = state.favorites.has(p.id);
+    var closed = !isOpenToday(p);
+    var tags = (p.tags || []).slice(0, 3).map(function (t) {
+      return '<span class="tag">' + esc(t) + '</span>';
+    }).join('');
+    return '<article class="card" data-card="' + esc(p.id) + '">' +
+      '<div class="card-head">' +
+        '<div class="badges">' + badgeKind(p) +
+          (p.fee === 'free' ? '<span class="badge free">무료</span>' : '') +
+          (closed ? '<span class="badge closed">오늘 휴무</span>' : '') +
+        '</div>' +
+        '<button type="button" class="heart' + (fav ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(p.name) + ' 찜하기">' + HEART_SVG + '</button>' +
+      '</div>' +
+      '<button type="button" class="card-main" data-detail="' + esc(p.id) + '">' +
+        '<h3>' + esc(p.name) + '</h3>' +
+        '<div class="card-sub"><span class="dist">' + fmtDist(p.distance) + '</span><span class="sep">·</span><span class="addr">' + esc(p.region) + '</span></div>' +
+      '</button>' +
+      '<div class="meta">' +
+        '<span><i>영업</i><b>' + esc(p.hoursShort) + '</b></span>' +
+        '<span><i>휴무</i><b>' + esc(p.closedText) + '</b></span>' +
+        '<span><i>주차</i><b>' + esc(p.parkingShort) + '</b></span>' +
+        '<span><i>요금</i><b>' + esc(p.feeShort) + '</b></span>' +
+      '</div>' +
+      (tags ? '<div class="tags">' + tags + '</div>' : '') +
+      '<div class="card-foot">' +
+        '<a class="btn ghost" href="' + kakaoTo(p) + '" target="_blank" rel="noopener">길찾기</a>' +
+        '<button type="button" class="btn ghost" data-detail="' + esc(p.id) + '">자세히</button>' +
+      '</div>' +
+      '</article>';
+  }
+
+  function mineCard(p) {
+    var fav = state.favorites.has(p.id);
+    var tags = (p.tags || []).map(function (t) {
+      return '<span class="tag alt">' + esc(t) + '</span>';
+    }).join('');
+    var photo = p.photo
+      ? '<img class="mine-thumb" src="' + p.photo + '" alt="' + esc(p.name) + ' 사진">'
+      : '<div class="mine-thumb empty" aria-hidden="true">📌</div>';
+    return '<article class="card" data-card="' + esc(p.id) + '">' +
+      '<div class="card-head">' +
+        '<div class="badges"><span class="badge saved">내가 킵</span></div>' +
+        '<button type="button" class="heart' + (fav ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(p.name) + ' 찜하기">' + HEART_SVG + '</button>' +
+      '</div>' +
+      '<div class="mine-top">' + photo +
+        '<div class="mine-info">' +
+          '<h3>' + esc(p.name) + '</h3>' +
+          (p.region ? '<p class="mine-region">' + esc(p.region) + '</p>' : '') +
+          (p.memo ? '<p class="memo-line">' + esc(p.memo) + '</p>' : '') +
+        '</div>' +
+      '</div>' +
+      (tags ? '<div class="tags">' + tags + '</div>' : '') +
+      '<div class="card-foot">' +
+        '<a class="btn ghost" href="https://map.kakao.com/link/search/' + encodeURIComponent(p.name + (p.region ? ' ' + p.region : '')) + '" target="_blank" rel="noopener">지도에서 보기</a>' +
+        '<button type="button" class="btn ghost danger" data-del="' + esc(p.id) + '">삭제</button>' +
+      '</div>' +
+      '</article>';
+  }
+
+  function renderSaved() {
+    var seeds = (window.PLACES || []).filter(function (p) { return state.favorites.has(p.id); })
+      .map(function (p) { return Object.assign({}, p, { distance: distOf(p) }); })
+      .sort(function (a, b) { return a.distance - b.distance; });
+    var mine = state.userPlaces.filter(function (p) { return state.favorites.has(p.id); });
+
+    var list = $('#savedList');
+    if (!seeds.length && !mine.length) {
+      list.innerHTML = '<div class="empty">' +
+        '<div class="empty-ico">🤍</div>' +
+        '<h3>아직 찜한 곳이 없어요</h3>' +
+        '<p>마음에 드는 곳의 하트를 눌러두면<br>여기에 모여요.</p>' +
+        '<button type="button" class="btn ghost" data-go="explore">둘러보러 가기</button>' +
+        '</div>';
+      return;
+    }
+    list.innerHTML = mine.map(mineCard).join('') + seeds.map(seedCard).join('');
+  }
+
+  function renderMine() {
+    var list = $('#mineList');
+    if (!state.userPlaces.length) {
+      list.innerHTML = '<div class="empty">' +
+        '<div class="empty-ico">📌</div>' +
+        '<h3>아직 담아둔 곳이 없어요</h3>' +
+        '<p>인스타 릴스에서 본 곳, 친구가 알려준 곳을<br>사진과 메모로 빠르게 담아두세요.</p>' +
+        '<button type="button" class="btn primary" data-go="add">첫 장소 담기</button>' +
+        '</div>';
+      return;
+    }
+    list.innerHTML = state.userPlaces.map(mineCard).join('') +
+      '<button type="button" class="add-more" data-go="add">＋ 인스타에서 본 곳 담기</button>';
+  }
+
+  function updateBadges() {
+    var fav = state.favorites.size;
+    var mine = state.userPlaces.length;
+    var favEl = $('#favBadge'), mineEl = $('#mineBadge');
+    favEl.hidden = fav === 0;
+    favEl.textContent = fav > 99 ? '99+' : String(fav);
+    mineEl.hidden = mine === 0;
+    mineEl.textContent = mine > 99 ? '99+' : String(mine);
+  }
+
+  /* ── 위치·반경 UI ── */
+  function syncBase() {
+    var isUser = !!state.base.user;
+    $('#baseName').textContent = isUser ? '내 위치 기준' : '삼송역 기준';
+    var note = $('#baseNote');
+    if (isUser) {
+      note.textContent = '삼송역 기준으로 되돌리기';
+      note.setAttribute('data-reset-base', '1');
+    } else {
+      note.textContent = '내 위치를 켜면 실제 거리로 보여드려요';
+      note.removeAttribute('data-reset-base');
+    }
+    var btn = $('#geoBtn');
+    btn.textContent = isUser ? '다시 찾기' : '내 위치';
+    btn.classList.remove('loading');
+  }
+
+  function syncRadius() {
+    $$('#radiusRow [data-radius]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-radius') === String(state.radius));
+    });
+  }
+
+  function syncFilters() {
+    var f = state.filters;
+    $$('#quickFilters [data-quick]').forEach(function (b) {
+      var q = b.getAttribute('data-quick');
+      var on = (q === 'indoor' && f.kind === 'indoor') ||
+        (q === 'outdoor' && f.kind === 'outdoor') ||
+        (q === 'free' && f.fee === 'free') ||
+        (q === 'parking' && f.parking) ||
+        (q === 'openToday' && f.day === String(new Date().getDay()));
+      b.classList.toggle('on', !!on);
+    });
+
+    var count = filterCount();
+    var badge = $('#filterCount');
+    badge.hidden = count === 0;
+    badge.textContent = String(count);
+    $('#filterBtn').classList.toggle('on', count > 0);
+
+    $$('#filterSheet .seg').forEach(function (group) {
+      var key = group.getAttribute('data-group');
+      $$('button', group).forEach(function (b) {
+        b.classList.toggle('on', String(f[key]) === b.getAttribute('data-fv'));
+      });
+    });
+
+    $$('#filterSheet [data-toggle]').forEach(function (sw) {
+      var key = sw.getAttribute('data-toggle');
+      sw.setAttribute('aria-checked', f[key] ? 'true' : 'false');
+    });
+
+    var filtered = (window.PLACES || []).filter(function (p) {
+      return (state.radius === 'all' || distOf(p) <= Number(state.radius)) && matches(p);
+    });
+    $('#applyFilters').textContent = filtered.length + '곳 보기';
+  }
+
+  /* ── 화면 전환 ── */
+  function switchView(view) {
+    state.view = view;
+    $$('.view').forEach(function (section) {
+      section.classList.toggle('hidden', section.id !== 'view-' + view);
+    });
+    $$('.tabbar [data-view]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-view') === view);
+    });
+    window.scrollTo(0, 0);
+    if (view === 'explore') renderExplore();
+    if (view === 'saved') renderSaved();
+    if (view === 'mine') renderMine();
+    updateBadges();
+  }
+
+  function highlightCard(id) {
+    var el = document.querySelector('[data-card="' + id + '"]');
+    if (!el) return;
+    el.classList.add('flash');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () { el.classList.remove('flash'); }, 1500);
+  }
+
+  /* ── 좋아요 ── */
+  function toggleFav(id, btn) {
+    var wasOn = state.favorites.has(id);
+    if (wasOn) state.favorites.delete(id);
+    else state.favorites.add(id);
+    save();
+    if (btn) {
+      btn.classList.toggle('on', !wasOn);
+      btn.setAttribute('aria-pressed', String(!wasOn));
+      btn.classList.add('pop');
+      setTimeout(function () { btn.classList.remove('pop'); }, 320);
+    }
+    updateBadges();
+    if (state.view === 'saved') {
+      setTimeout(function () { if (state.view === 'saved') renderSaved(); }, 180);
+    }
+  }
+
+  /* ── 지도 링크 ── */
+  function kakaoTo(p) {
+    return 'https://map.kakao.com/link/to/' + encodeURIComponent(p.name) + ',' + p.lat + ',' + p.lng;
+  }
+
+  function naverSearch(p) {
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(p.name + (p.region ? ' ' + p.region : ''));
+  }
+
+  /* ── 상세 ── */
+  function openDetail(id) {
+    var p = (window.PLACES || []).filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    var d = distOf(p);
+    var rows = [
+      ['주소', p.address],
+      ['영업', p.hours],
+      ['휴무', p.closedText],
+      ['요금', p.feeFull],
+      ['주차', p.parkingFull || p.parkingShort],
+      ['나이', p.ageText]
+    ].map(function (r) {
+      return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+    }).join('');
+
+    $('#detailBody').innerHTML =
+      '<h3 class="detail-name">' + esc(p.name) + '</h3>' +
+      '<div class="detail-sub">' +
+        '<span class="dist">' + fmtDist(d) + '</span>' +
+        badgeKind(p) +
+        (p.fee === 'free' ? '<span class="badge free">무료</span>' : '') +
+      '</div>' +
+      '<dl class="detail-list">' + rows + '</dl>' +
+      '<div class="detail-tip"><b>한 줄 팁</b>' + esc(p.tip) + '</div>' +
+      '<p class="detail-source">출처 · ' + esc(p.sourceName) + ' (2026-12-03 확인). 방문 전 영업시간을 한 번 더 확인해 주세요.</p>';
+
+    $('#detailKakao').href = kakaoTo(p);
+    $('#detailNaver').href = naverSearch(p);
+    openSheet('detailSheet');
+  }
+
+  /* ── 내 장소 추가 ── */
+  function resetAddForm() {
+    state.photoDraft = null;
+    state.tags = new Set();
+    $('#inName').value = '';
+    $('#inRegion').value = '';
+    $('#inMemo').value = '';
+    $('#photoInput').value = '';
+    $('#photoImg').removeAttribute('src');
+    $('#photoPreview').classList.add('hidden');
+    $('#photoEmpty').classList.remove('hidden');
+    $$('#tagPicks [data-tag]').forEach(function (b) { b.classList.remove('on'); });
+  }
+
+  function applyPhoto(data) {
+    state.photoDraft = data;
+    if (data) {
+      $('#photoImg').src = data;
+      $('#photoPreview').classList.remove('hidden');
+      $('#photoEmpty').classList.add('hidden');
+    } else {
+      $('#photoImg').removeAttribute('src');
+      $('#photoPreview').classList.add('hidden');
+      $('#photoEmpty').classList.remove('hidden');
+    }
+  }
+
+  function readPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type)) return reject(new Error('type'));
+      if (file.size > 15 * 1024 * 1024) return reject(new Error('size'));
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var max = 1000;
+          var scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          var w = Math.max(1, Math.round(img.naturalWidth * scale));
+          var h = Math.max(1, Math.round(img.naturalHeight * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        } catch (err) {
+          reject(err);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('read')); };
+      img.src = url;
+    });
+  }
+
+  function saveNewPlace() {
+    var name = $('#inName').value.trim();
+    if (!name) {
+      toast('장소 이름을 적어주세요');
+      $('#inName').focus();
+      return;
+    }
+    var place = {
+      id: 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: name,
+      region: $('#inRegion').value.trim(),
+      memo: $('#inMemo').value.trim(),
+      tags: Array.from(state.tags),
+      photo: state.photoDraft || null,
+      createdAt: new Date().toISOString()
+    };
+    state.userPlaces.unshift(place);
+    if (!save()) {
+      state.userPlaces.shift();
+      return;
+    }
+    closeSheet('addSheet');
+    toast('내 장소에 담았어요');
+    switchView('mine');
+    requestAnimationFrame(function () { highlightCard(place.id); });
+  }
+
+  /* ── 백업 ── */
+  function dateStamp() {
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  function exportJSON() {
+    var data = {
+      app: 'kids-today',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      userPlaces: state.userPlaces,
+      favorites: Array.from(state.favorites)
+    };
+    var text = JSON.stringify(data, null, 2);
+    var filename = 'kids-today-backup-' + dateStamp() + '.json';
+
+    // iOS에서는 파일 공유 시트가 저장·전송에 더 편해요.
+    try {
+      if (window.File && navigator.canShare && navigator.share) {
+        var file = new File([text], filename, { type: 'application/json' });
+        if (navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: '아이와 오늘 어디가지? 백업' }).then(function () {
+            toast('백업 파일을 내보냈어요');
+          }).catch(function () { /* 사용자가 취소함 */ });
+          return;
+        }
+      }
+    } catch (e) { /* 공유 미지원 → 다운로드로 */ }
+
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast(state.userPlaces.length ? state.userPlaces.length + '곳을 백업 파일로 내려받았어요' : '백업 파일을 내려받았어요');
+  }
+
+  function importJSON(file) {
+    file.text().then(function (text) {
+      var data = JSON.parse(text);
+      var incoming = Array.isArray(data) ? data : (data && Array.isArray(data.userPlaces) ? data.userPlaces : null);
+      if (!incoming) throw new Error('format');
+
+      var before = JSON.parse(JSON.stringify(state.userPlaces));
+      var beforeFav = new Set(state.favorites);
+      var map = new Map(state.userPlaces.map(function (p) { return [p.id, p]; }));
+      var added = 0, updated = 0;
+
+      incoming.forEach(function (p) {
+        if (!p || !p.id || !p.name) return;
+        if (map.has(p.id)) { Object.assign(map.get(p.id), p); updated += 1; }
+        else { map.set(p.id, p); added += 1; }
+      });
+
+      state.userPlaces = Array.from(map.values()).sort(function (a, b) {
+        return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+      });
+      if (data && Array.isArray(data.favorites)) data.favorites.forEach(function (id) { state.favorites.add(id); });
+
+      if (!save()) {
+        state.userPlaces = before;
+        state.favorites = beforeFav;
+        return;
+      }
+      renderMine();
+      updateBadges();
+      toast(added + '곳을 더했어요' + (updated ? ' · ' + updated + '곳은 최신 내용으로 바꿨어요' : ''));
+    }).catch(function () {
+      toast('백업 파일을 읽지 못했어요');
+    });
+  }
+
+  /* ── 이벤트 ── */
+  function bind() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+
+      var viewBtn = t.closest('.tabbar [data-view]');
+      if (viewBtn) { switchView(viewBtn.getAttribute('data-view')); return; }
+
+      var radiusBtn = t.closest('[data-radius]');
+      if (radiusBtn) {
+        state.radius = radiusBtn.getAttribute('data-radius');
+        save(); syncRadius(); syncFilters(); renderExplore();
+        return;
+      }
+
+      var quick = t.closest('[data-quick]');
+      if (quick) {
+        var q = quick.getAttribute('data-quick');
+        var f = state.filters;
+        if (q === 'indoor') f.kind = f.kind === 'indoor' ? 'all' : 'indoor';
+        if (q === 'outdoor') f.kind = f.kind === 'outdoor' ? 'all' : 'outdoor';
+        if (q === 'free') f.fee = f.fee === 'free' ? 'all' : 'free';
+        if (q === 'parking') f.parking = !f.parking;
+        if (q === 'openToday') {
+          var today = String(new Date().getDay());
+          f.day = f.day === today ? '' : today;
+        }
+        save(); syncFilters(); renderExplore();
+        return;
+      }
+
+      var favBtn = t.closest('[data-fav]');
+      if (favBtn) {
+        e.preventDefault();
+        toggleFav(favBtn.getAttribute('data-fav'), favBtn);
+        return;
+      }
+
+      var detailBtn = t.closest('[data-detail]');
+      if (detailBtn) { openDetail(detailBtn.getAttribute('data-detail')); return; }
+
+      var delBtn = t.closest('[data-del]');
+      if (delBtn) {
+        var id = delBtn.getAttribute('data-del');
+        var target = state.userPlaces.filter(function (p) { return p.id === id; })[0];
+        if (!target) return;
+        if (confirm('“' + target.name + '”을(를) 목록에서 지울까요?')) {
+          var backup = state.userPlaces.slice();
+          state.userPlaces = state.userPlaces.filter(function (p) { return p.id !== id; });
+          state.favorites.delete(id);
+          if (!save()) { state.userPlaces = backup; return; }
+          renderMine();
+          if (state.view === 'saved') renderSaved();
+          updateBadges();
+          toast('목록에서 지웠어요');
+        }
+        return;
+      }
+
+      var go = t.closest('[data-go]');
+      if (go) {
+        var to = go.getAttribute('data-go');
+        if (to === 'add') openAdd();
+        else switchView(to);
+        return;
+      }
+
+      var emptyFix = t.closest('[data-empty-fix]');
+      if (emptyFix) {
+        if (emptyFix.getAttribute('data-empty-fix') === 'radius') state.radius = 'all';
+        else resetFilters();
+        save(); syncRadius(); syncFilters(); renderExplore();
+        return;
+      }
+
+      var tagBtn = t.closest('#tagPicks [data-tag]');
+      if (tagBtn) {
+        var tag = tagBtn.getAttribute('data-tag');
+        if (state.tags.has(tag)) { state.tags.delete(tag); tagBtn.classList.remove('on'); }
+        else { state.tags.add(tag); tagBtn.classList.add('on'); }
+        return;
+      }
+
+      var closeBtn = t.closest('[data-close]');
+      if (closeBtn) { closeSheet(closeBtn.getAttribute('data-close')); return; }
+
+      if (t.closest('[data-reset-base]')) {
+        state.base = Object.assign({}, DEFAULT_BASE);
+        save(); syncBase(); renderExplore(); renderSaved();
+        toast('삼송역 기준으로 돌아왔어요');
+        return;
+      }
+    });
+
+    $('#filterBtn').addEventListener('click', function () {
+      syncFilters();
+      openSheet('filterSheet');
+    });
+
+    $$('#filterSheet .seg button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.closest('.seg').getAttribute('data-group');
+        state.filters[key] = btn.getAttribute('data-fv');
+        save(); syncFilters(); renderExplore();
+      });
+    });
+
+    $$('#filterSheet [data-toggle]').forEach(function (sw) {
+      sw.addEventListener('click', function () {
+        var key = sw.getAttribute('data-toggle');
+        state.filters[key] = !state.filters[key];
+        save(); syncFilters(); renderExplore();
+      });
+    });
+
+    $('#resetFilters').addEventListener('click', function () {
+      resetFilters();
+      save(); syncFilters(); renderExplore();
+    });
+
+    $('#applyFilters').addEventListener('click', function () { closeSheet('filterSheet'); });
+
+    $('#addBtn').addEventListener('click', openAdd);
+
+    $('#geoBtn').addEventListener('click', function () {
+      if (!navigator.geolocation) { toast('이 브라우저에서는 위치를 쓸 수 없어요'); return; }
+      var btn = $('#geoBtn');
+      btn.classList.add('loading');
+      btn.textContent = '찾는 중';
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        state.base = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          name: '내 위치',
+          user: true
+        };
+        save();
+        syncBase();
+        renderExplore();
+        renderSaved();
+        btn.blur();
+        toast('내 위치 기준으로 거리를 다시 계산했어요');
+      }, function () {
+        btn.classList.remove('loading');
+        syncBase();
+        toast('위치를 못 찾았어요. 삼송역 기준으로 보여드릴게요.');
+      }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+    });
+
+    $('#photoDrop').addEventListener('click', function (e) {
+      if (e.target.closest('button')) return;
+      $('#photoInput').click();
+    });
+    $('#photoChange').addEventListener('click', function (e) {
+      e.stopPropagation();
+      $('#photoInput').click();
+    });
+    $('#photoRemove').addEventListener('click', function (e) {
+      e.stopPropagation();
+      applyPhoto(null);
+      $('#photoInput').value = '';
+    });
+    $('#photoInput').addEventListener('change', function () {
+      var file = this.files && this.files[0];
+      if (!file) return;
+      readPhoto(file).then(function (data) {
+        applyPhoto(data);
+      }).catch(function (err) {
+        toast(err && err.message === 'size' ? '사진이 너무 커요 (15MB 이하)' : '사진을 읽지 못했어요');
+      });
+    });
+
+    $('#savePlace').addEventListener('click', saveNewPlace);
+
+    $('#exportBtn').addEventListener('click', exportJSON);
+    $('#importBtn').addEventListener('click', function () { $('#importInput').click(); });
+    $('#importInput').addEventListener('change', function () {
+      var file = this.files && this.files[0];
+      if (!file) return;
+      importJSON(file);
+      this.value = '';
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAllSheets();
+    });
+  }
+
+  function openAdd() {
+    resetAddForm();
+    openSheet('addSheet');
+  }
+
+  /* ── 시작 ── */
+  load();
+  bind();
+  syncBase();
+  syncRadius();
+  syncFilters();
+  renderExplore();
+  updateBadges();
+
+  // 테스트/디버그용 (읽기 전용)
+  window.__kidsToday = {
+    state: state,
+    render: function () { renderExplore(); renderSaved(); renderMine(); updateBadges(); }
+  };
+})();

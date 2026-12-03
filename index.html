@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아이와 오늘 어디가지?</title>
+<meta name="description" content="삼송·고양에서 아이와 갈 만한 곳을 거리순으로. 실내·무료·주차 필터와 인스타에서 본 장소 킵까지.">
+<meta name="theme-color" content="#FBF7F2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="오늘 어디가지">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="appbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🎈</span>
+      <div class="brand-text">
+        <h1>아이와 오늘 어디가지?</h1>
+        <p id="brandSub">삼송·고양, 아이랑 갈 만한 곳</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- 둘러보기 -->
+    <section class="view" id="view-explore">
+      <div class="loc-card">
+        <div class="loc-top">
+          <span class="loc-pin" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          </span>
+          <div class="loc-copy">
+            <strong id="baseName">삼송역 기준</strong>
+            <button type="button" class="loc-note" id="baseNote">내 위치를 켜면 실제 거리로 보여드려요</button>
+          </div>
+          <button type="button" class="loc-btn" id="geoBtn">내 위치</button>
+        </div>
+
+        <div class="radius-row" id="radiusRow" role="group" aria-label="검색 반경">
+          <button type="button" data-radius="3">3km</button>
+          <button type="button" data-radius="5">5km</button>
+          <button type="button" data-radius="10">10km</button>
+          <button type="button" data-radius="all" class="on">전체</button>
+        </div>
+      </div>
+
+      <div class="chips" id="quickFilters" aria-label="빠른 필터">
+        <button type="button" class="chip chip-filter" id="filterBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+          필터<span class="chip-count" id="filterCount" hidden>0</span>
+        </button>
+        <button type="button" class="chip" data-quick="indoor">🌧 실내</button>
+        <button type="button" class="chip" data-quick="outdoor">☀️ 야외</button>
+        <button type="button" class="chip" data-quick="free">💸 무료</button>
+        <button type="button" class="chip" data-quick="parking">🅿️ 주차</button>
+        <button type="button" class="chip" data-quick="openToday">🕒 오늘 열림</button>
+      </div>
+
+      <div class="list-head">
+        <span id="resultCount">–</span>
+        <span class="list-sort">가까운 순</span>
+      </div>
+
+      <div class="list" id="exploreList"></div>
+
+      <p class="data-note">정보는 2026-12-03 공식 안내 기준이에요. 방문 전 영업시간을 한 번 더 확인해 주세요.</p>
+    </section>
+
+    <!-- 찜 -->
+    <section class="view hidden" id="view-saved">
+      <div class="view-head">
+        <h2>찜한 곳</h2>
+        <p>하트 눌러둔 곳을 모아봤어요.</p>
+      </div>
+      <div class="list" id="savedList"></div>
+    </section>
+
+    <!-- 내 장소 -->
+    <section class="view hidden" id="view-mine">
+      <div class="view-head mine-head">
+        <div>
+          <h2>내 장소</h2>
+          <p>인스타에서 본 곳, 친구가 알려준 곳을 담아두세요.</p>
+        </div>
+        <div class="mine-tools">
+          <button type="button" class="mini-btn" id="exportBtn">내보내기</button>
+          <button type="button" class="mini-btn" id="importBtn">불러오기</button>
+        </div>
+      </div>
+      <div class="list" id="mineList"></div>
+      <p class="data-note">이 브라우저에만 저장돼요. 기기를 바꾸기 전에는 ‘내보내기’로 백업해 주세요.</p>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" aria-label="주요 화면">
+    <button type="button" data-view="explore" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+      <span>둘러보기</span>
+    </button>
+    <button type="button" data-view="saved">
+      <span class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
+        <span class="tab-badge" id="favBadge" hidden>0</span>
+      </span>
+      <span>찜</span>
+    </button>
+    <button type="button" data-view="mine">
+      <span class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+        <span class="tab-badge" id="mineBadge" hidden>0</span>
+      </span>
+      <span>내 장소</span>
+    </button>
+    <button type="button" id="addBtn" class="tab-add">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>킵하기</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- 필터 시트 -->
+<div class="sheet-wrap" id="filterSheet" hidden>
+  <div class="sheet-backdrop" data-close="filterSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="filterTitle">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="filterTitle">필터</h2>
+      <button type="button" class="sheet-x" data-close="filterSheet" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <p class="field-label">어디서 놀까</p>
+      <div class="seg" data-group="kind">
+        <button type="button" data-fv="all">전체</button>
+        <button type="button" data-fv="indoor">🌧 실내</button>
+        <button type="button" data-fv="outdoor">☀️ 야외</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <p class="field-label">비용</p>
+      <div class="seg" data-group="fee">
+        <button type="button" data-fv="all">전체</button>
+        <button type="button" data-fv="free">무료</button>
+        <button type="button" data-fv="paid">유료</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <p class="field-label">아이 나이</p>
+      <div class="seg" data-group="age">
+        <button type="button" data-fv="all">전체</button>
+        <button type="button" data-fv="0-3">0–3세</button>
+        <button type="button" data-fv="4-7">4–7세</button>
+        <button type="button" data-fv="elementary">초등</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <p class="field-label">방문할 요일</p>
+      <div class="seg week" data-group="day">
+        <button type="button" data-fv="">무관</button>
+        <button type="button" data-fv="1">월</button>
+        <button type="button" data-fv="2">화</button>
+        <button type="button" data-fv="3">수</button>
+        <button type="button" data-fv="4">목</button>
+        <button type="button" data-fv="5">금</button>
+        <button type="button" data-fv="6">토</button>
+        <button type="button" data-fv="0">일</button>
+      </div>
+      <p class="field-hint day-hint">고른 요일에 문을 닫는 곳은 빼드려요.</p>
+    </div>
+
+    <div class="field">
+      <div class="toggle-row">
+        <div>
+          <p class="field-label tight">주차 가능한 곳만</p>
+          <p class="field-hint">차 가져갈 때 편해요</p>
+        </div>
+        <button type="button" class="switch" data-toggle="parking" role="switch" aria-checked="false"><span></span></button>
+      </div>
+    </div>
+
+    <div class="sheet-foot">
+      <button type="button" class="btn ghost" id="resetFilters">초기화</button>
+      <button type="button" class="btn primary" id="applyFilters">결과 보기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 킵 추가 시트 -->
+<div class="sheet-wrap" id="addSheet" hidden>
+  <div class="sheet-backdrop" data-close="addSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="addTitle">인스타에서 본 곳, 킵해두기</h2>
+      <button type="button" class="sheet-x" data-close="addSheet" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="photo-drop" id="photoDrop">
+      <input type="file" id="photoInput" accept="image/*" hidden>
+      <div class="photo-empty" id="photoEmpty">
+        <span class="photo-ico" aria-hidden="true">📷</span>
+        <strong>캡처 사진 붙이기</strong>
+        <span>릴스·피드 스크린샷을 넣어두면 나중에 찾기 쉬워요</span>
+      </div>
+      <div class="photo-preview hidden" id="photoPreview">
+        <img id="photoImg" alt="첨부한 장소 사진">
+        <div class="photo-actions">
+          <button type="button" class="mini-btn" id="photoChange">사진 바꾸기</button>
+          <button type="button" class="mini-btn subtle" id="photoRemove">빼기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="inName">장소 이름 <em>*</em></label>
+      <input class="input" id="inName" type="text" placeholder="예) 파주 지혜의숲" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="inRegion">지역 / 주소</label>
+      <input class="input" id="inRegion" type="text" placeholder="예) 파주 출판단지 · 회헌로 34" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="inMemo">한 줄 메모</label>
+      <input class="input" id="inMemo" type="text" maxlength="80" placeholder="예) 주차 넉넉, 모래놀이, 주말엔 붐벼요">
+    </div>
+
+    <div class="field">
+      <p class="field-label">태그</p>
+      <div class="tag-picks" id="tagPicks">
+        <button type="button" data-tag="실내">실내</button>
+        <button type="button" data-tag="야외">야외</button>
+        <button type="button" data-tag="주차 편해요">주차 편해요</button>
+        <button type="button" data-tag="수유실">수유실</button>
+        <button type="button" data-tag="무료">무료</button>
+        <button type="button" data-tag="예약 필요">예약 필요</button>
+        <button type="button" data-tag="맛집">맛집</button>
+      </div>
+    </div>
+
+    <div class="sheet-foot">
+      <button type="button" class="btn primary wide" id="savePlace">내 장소에 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 상세 시트 -->
+<div class="sheet-wrap" id="detailSheet" hidden>
+  <div class="sheet-backdrop" data-close="detailSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="detailTitle">장소 정보</h2>
+      <button type="button" class="sheet-x" data-close="detailSheet" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="detailBody" class="detail-body"></div>
+    <div class="sheet-foot detail-foot">
+      <a class="btn ghost" id="detailKakao" href="#" target="_blank" rel="noopener">카카오맵 길찾기</a>
+      <a class="btn ghost" id="detailNaver" href="#" target="_blank" rel="noopener">네이버지도</a>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="importInput" accept="application/json,.json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/places.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
