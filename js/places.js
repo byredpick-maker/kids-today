@@ -5,6 +5,7 @@
 window.PLACES = [
   {
     id: 'samsong-library',
+    photo: 'assets/places/samsong-library.jpg',
     name: '고양시립 삼송도서관',
     kind: 'indoor',
     lat: 37.6488745, lng: 126.8847352,
@@ -28,6 +29,7 @@ window.PLACES = [
   },
   {
     id: 'samsong-park',
+    photo: 'assets/places/samsong-park.jpg',
     name: '삼송근린공원',
     kind: 'outdoor',
     lat: 37.6456593, lng: 126.8939928,
@@ -51,6 +53,7 @@ window.PLACES = [
   },
   {
     id: 'samsong-child-park',
+    photo: 'assets/places/samsong-child-park.jpg',
     name: '삼송어린이1공원',
     kind: 'outdoor',
     lat: 37.6615734, lng: 126.8881799,
@@ -74,6 +77,7 @@ window.PLACES = [
   },
   {
     id: 'deoksu-park',
+    photo: 'assets/places/deoksu-park.jpg',
     name: '덕수근린공원',
     kind: 'outdoor',
     lat: 37.6455487, lng: 126.8792660,
@@ -97,6 +101,7 @@ window.PLACES = [
   },
   {
     id: 'goyang-childrens-museum',
+    photo: 'assets/places/goyang-childrens-museum.jpg',
     name: '고양어린이박물관',
     kind: 'indoor',
     lat: 37.6294062, lng: 126.8310063,
@@ -121,6 +126,7 @@ window.PLACES = [
   },
   {
     id: 'monster-park-ilsan',
+    photo: 'assets/places/monster-park.jpg',
     name: '몬스터파크 일산점',
     kind: 'indoor',
     lat: 37.6482403, lng: 126.7818063,
@@ -144,6 +150,7 @@ window.PLACES = [
   },
   {
     id: 'waggle-ilsan',
+    photo: 'assets/places/waggle-ai.jpg',
     name: '와글아이 일산차움점',
     kind: 'indoor',
     lat: 37.6542154, lng: 126.7759541,
@@ -167,6 +174,7 @@ window.PLACES = [
   },
   {
     id: 'ilsan-lake-park',
+    photo: 'assets/places/ilsan-lake-park.jpg',
     name: '일산호수공원',
     kind: 'outdoor',
     lat: 37.6567441, lng: 126.7662508,
@@ -191,6 +199,7 @@ window.PLACES = [
   },
   {
     id: 'aquaplanet-ilsan',
+    photo: 'assets/places/aquaplanet-ilsan.jpg',
     name: '아쿠아플라넷 일산',
     kind: 'indoor',
     lat: 37.6635195, lng: 126.7554555,
@@ -215,6 +224,7 @@ window.PLACES = [
   },
   {
     id: 'hyundai-motorstudio',
+    photo: 'assets/places/hyundai-motorstudio.jpg',
     name: '현대모터스튜디오 고양',
     kind: 'indoor',
     lat: 37.6661651, lng: 126.7477347,

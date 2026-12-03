@@ -5,11 +5,26 @@
   'use strict';
 
   var STORE_KEY = 'kidsToday.v1';
-  var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var DEFAULT_BASE = { lat: 37.653096, lng: 126.895559, name: '삼송역', user: false };
 
   var HEART_SVG =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>';
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>';
+
+  var CHEV =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+
+  var FRIEND = {
+    flower:
+      '<svg viewBox="0 0 100 100"><g fill="#F2673B"><circle cx="50" cy="24" r="19"/><circle cx="76" cy="38" r="19"/><circle cx="76" cy="66" r="19"/><circle cx="50" cy="80" r="19"/><circle cx="24" cy="66" r="19"/><circle cx="24" cy="38" r="19"/><circle cx="50" cy="52" r="26"/></g><ellipse cx="42" cy="52" rx="7" ry="9" fill="#fff"/><circle cx="44.4" cy="54" r="4" fill="#1C1B1A"/><ellipse cx="58" cy="52" rx="7" ry="9" fill="#fff"/><circle cx="60.4" cy="54" r="4" fill="#1C1B1A"/></svg>',
+    purple:
+      '<svg viewBox="0 0 100 100"><path fill="#7C86EA" d="M18 66c0-10 8-16 16-16 2-8 9-13 17-13s15 5 17 13c8 0 16 6 16 16 0 10-8 17-18 17H36c-10 0-18-7-18-17z"/><ellipse cx="43" cy="64" rx="6.4" ry="8" fill="#fff"/><circle cx="45.4" cy="66" r="3.6" fill="#1C1B1A"/><ellipse cx="61" cy="64" rx="6.4" ry="8" fill="#fff"/><circle cx="63.4" cy="66" r="3.6" fill="#1C1B1A"/></svg>',
+    yellow:
+      '<svg viewBox="0 0 100 100"><path fill="#F6C544" d="M8 74a42 42 0 0 1 84 0z"/><ellipse cx="42" cy="64" rx="6" ry="7.6" fill="#fff"/><circle cx="44" cy="65.4" r="3.4" fill="#1C1B1A"/><ellipse cx="59" cy="64" rx="6" ry="7.6" fill="#fff"/><circle cx="61" cy="65.4" r="3.4" fill="#1C1B1A"/></svg>',
+    blue:
+      '<svg viewBox="0 0 100 100"><path fill="#2C5FD1" d="M50 6c19 0 31 11 31 27 0 10-6 16-6 26 0 13-11 25-25 25S25 72 25 59c0-10-6-16-6-26C19 17 31 6 50 6z"/><ellipse cx="41" cy="44" rx="7" ry="9" fill="#fff"/><circle cx="43.6" cy="46.4" r="4.2" fill="#1C1B1A"/><ellipse cx="59" cy="44" rx="7" ry="9" fill="#fff"/><circle cx="61.6" cy="46.4" r="4.2" fill="#1C1B1A"/></svg>'
+  };
+
+  var PEEKS = [FRIEND.flower, FRIEND.purple, FRIEND.yellow, FRIEND.blue];
 
   var state = {
     view: 'explore',
@@ -143,6 +158,63 @@
     state.filters = { kind: 'all', fee: 'all', parking: false, age: 'all', day: '' };
   }
 
+  /* ── 카드 ── */
+  function peekChar(i) {
+    return '<span class="peek p' + (i % 4) + '" aria-hidden="true">' + PEEKS[i % 4] + '</span>';
+  }
+
+  function hashTags(tags, limit) {
+    return (tags || []).slice(0, limit || 2).map(function (t) {
+      return '<span>#' + esc(String(t).replace(/\s+/g, '')) + '</span>';
+    }).join('');
+  }
+
+  function seedCard(p, i) {
+    var fav = state.favorites.has(p.id);
+    var tags = hashTags(p.tags, 2);
+    var photo = p.photo
+      ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)" loading="lazy">'
+      : '';
+    return '<article class="card" data-card="' + esc(p.id) + '">' +
+      '<div class="card-photo">' + photo + peekChar(i) + '</div>' +
+      '<div class="card-body">' +
+        '<span class="card-tab" aria-hidden="true"></span>' +
+        '<h3>' + esc(p.name) + CHEV + '</h3>' +
+        '<p class="card-region">' + esc(p.region || '') + '</p>' +
+        (tags ? '<div class="card-tags">' + tags + '</div>' : '') +
+        '<div class="card-foot"><span class="dist">' + fmtDist(p.distance) + '</span>' +
+          (p.photo ? '<span class="photo-note">사진은 시안용</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="card-tap" data-detail="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 자세히 보기"></button>' +
+      '<button type="button" class="heart' + (fav ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(p.name) + ' 찜하기">' + HEART_SVG + '</button>' +
+      '</article>';
+  }
+
+  function mineCard(p, i) {
+    var fav = state.favorites.has(p.id);
+    var tags = hashTags(p.tags, 3);
+    var photo = p.photo
+      ? '<div class="card-photo"><img src="' + p.photo + '" alt="' + esc(p.name) + ' 사진"></div>'
+      : '<div class="card-photo"><span class="photo-empty-mini">' + FRIEND.yellow.replace('<svg', '<svg width="22" height="22"') + '<span>내가 담은 곳</span></span></div>';
+    var mapHref = 'https://map.kakao.com/link/search/' + encodeURIComponent(p.name + (p.region ? ' ' + p.region : ''));
+    return '<article class="card mine-card" data-card="' + esc(p.id) + '">' +
+      photo +
+      '<div class="card-body">' +
+        '<span class="card-tab" aria-hidden="true"></span>' +
+        '<h3>' + esc(p.name) + '</h3>' +
+        (p.region ? '<p class="card-region">' + esc(p.region) + '</p>' : '') +
+        (p.memo ? '<p class="card-region memo-line">' + esc(p.memo) + '</p>' : '') +
+        (tags ? '<div class="card-tags">' + tags + '</div>' : '') +
+        '<div class="mine-links">' +
+          '<a href="' + mapHref + '" target="_blank" rel="noopener">지도</a>' +
+          '<button type="button" class="del" data-del="' + esc(p.id) + '">삭제</button>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="heart' + (fav ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(p.name) + ' 찜하기">' + HEART_SVG + '</button>' +
+      '</article>';
+  }
+
   /* ── 렌더 ── */
   function renderExplore() {
     var all = (window.PLACES || []).map(function (p) {
@@ -162,6 +234,10 @@
     list.innerHTML = places.map(seedCard).join('');
   }
 
+  function emptyIcon() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>';
+  }
+
   function emptyExplore(all) {
     var matching = all.filter(matches).sort(function (a, b) { return a.distance - b.distance; });
     var nearest = matching[0];
@@ -178,76 +254,12 @@
       hint = '가까운 곳부터 채워볼게요.';
     }
     return '<div class="empty">' +
-      '<div class="empty-ico">🧺</div>' +
+      '<div class="empty-ico">' + emptyIcon() + '</div>' +
       '<h3>조건에 맞는 곳이 없어요</h3>' +
       '<p>' + hint + '</p>' +
-      '<button type="button" class="btn ghost" data-empty-fix="' + (radiusOn ? 'radius' : filtersOn ? 'filters' : 'radius') + '">' +
+      '<button type="button" class="btn primary" data-empty-fix="' + (radiusOn ? 'radius' : filtersOn ? 'filters' : 'radius') + '">' +
       (radiusOn ? '반경 전체로 보기' : filtersOn ? '필터 초기화' : '반경 전체로 보기') +
       '</button></div>';
-  }
-
-  function badgeKind(p) {
-    return p.kind === 'indoor' ? '<span class="badge indoor">실내</span>' : '<span class="badge outdoor">야외</span>';
-  }
-
-  function seedCard(p) {
-    var fav = state.favorites.has(p.id);
-    var closed = !isOpenToday(p);
-    var tags = (p.tags || []).slice(0, 3).map(function (t) {
-      return '<span class="tag">' + esc(t) + '</span>';
-    }).join('');
-    return '<article class="card" data-card="' + esc(p.id) + '">' +
-      '<div class="card-head">' +
-        '<div class="badges">' + badgeKind(p) +
-          (p.fee === 'free' ? '<span class="badge free">무료</span>' : '') +
-          (closed ? '<span class="badge closed">오늘 휴무</span>' : '') +
-        '</div>' +
-        '<button type="button" class="heart' + (fav ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(p.name) + ' 찜하기">' + HEART_SVG + '</button>' +
-      '</div>' +
-      '<button type="button" class="card-main" data-detail="' + esc(p.id) + '">' +
-        '<h3>' + esc(p.name) + '</h3>' +
-        '<div class="card-sub"><span class="dist">' + fmtDist(p.distance) + '</span><span class="sep">·</span><span class="addr">' + esc(p.region) + '</span></div>' +
-      '</button>' +
-      '<div class="meta">' +
-        '<span><i>영업</i><b>' + esc(p.hoursShort) + '</b></span>' +
-        '<span><i>휴무</i><b>' + esc(p.closedText) + '</b></span>' +
-        '<span><i>주차</i><b>' + esc(p.parkingShort) + '</b></span>' +
-        '<span><i>요금</i><b>' + esc(p.feeShort) + '</b></span>' +
-      '</div>' +
-      (tags ? '<div class="tags">' + tags + '</div>' : '') +
-      '<div class="card-foot">' +
-        '<a class="btn ghost" href="' + kakaoTo(p) + '" target="_blank" rel="noopener">길찾기</a>' +
-        '<button type="button" class="btn ghost" data-detail="' + esc(p.id) + '">자세히</button>' +
-      '</div>' +
-      '</article>';
-  }
-
-  function mineCard(p) {
-    var fav = state.favorites.has(p.id);
-    var tags = (p.tags || []).map(function (t) {
-      return '<span class="tag alt">' + esc(t) + '</span>';
-    }).join('');
-    var photo = p.photo
-      ? '<img class="mine-thumb" src="' + p.photo + '" alt="' + esc(p.name) + ' 사진">'
-      : '<div class="mine-thumb empty" aria-hidden="true">📌</div>';
-    return '<article class="card" data-card="' + esc(p.id) + '">' +
-      '<div class="card-head">' +
-        '<div class="badges"><span class="badge saved">내가 킵</span></div>' +
-        '<button type="button" class="heart' + (fav ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(p.name) + ' 찜하기">' + HEART_SVG + '</button>' +
-      '</div>' +
-      '<div class="mine-top">' + photo +
-        '<div class="mine-info">' +
-          '<h3>' + esc(p.name) + '</h3>' +
-          (p.region ? '<p class="mine-region">' + esc(p.region) + '</p>' : '') +
-          (p.memo ? '<p class="memo-line">' + esc(p.memo) + '</p>' : '') +
-        '</div>' +
-      '</div>' +
-      (tags ? '<div class="tags">' + tags + '</div>' : '') +
-      '<div class="card-foot">' +
-        '<a class="btn ghost" href="https://map.kakao.com/link/search/' + encodeURIComponent(p.name + (p.region ? ' ' + p.region : '')) + '" target="_blank" rel="noopener">지도에서 보기</a>' +
-        '<button type="button" class="btn ghost danger" data-del="' + esc(p.id) + '">삭제</button>' +
-      '</div>' +
-      '</article>';
   }
 
   function renderSaved() {
@@ -256,31 +268,34 @@
       .sort(function (a, b) { return a.distance - b.distance; });
     var mine = state.userPlaces.filter(function (p) { return state.favorites.has(p.id); });
 
+    $('#savedCount').textContent = (seeds.length + mine.length) + '곳';
+
     var list = $('#savedList');
     if (!seeds.length && !mine.length) {
       list.innerHTML = '<div class="empty">' +
-        '<div class="empty-ico">🤍</div>' +
-        '<h3>아직 찜한 곳이 없어요</h3>' +
+        '<div class="empty-ico">' + emptyIcon() + '</div>' +
+        '<h3>아직 저장한 곳이 없어요</h3>' +
         '<p>마음에 드는 곳의 하트를 눌러두면<br>여기에 모여요.</p>' +
-        '<button type="button" class="btn ghost" data-go="explore">둘러보러 가기</button>' +
+        '<button type="button" class="btn primary" data-go="explore">둘러보러 가기</button>' +
         '</div>';
       return;
     }
-    list.innerHTML = mine.map(mineCard).join('') + seeds.map(seedCard).join('');
+    list.innerHTML = mine.map(function (p) { return mineCard(p); }).join('') + seeds.map(seedCard).join('');
   }
 
   function renderMine() {
+    $('#mineCount').textContent = state.userPlaces.length + '곳';
     var list = $('#mineList');
     if (!state.userPlaces.length) {
       list.innerHTML = '<div class="empty">' +
-        '<div class="empty-ico">📌</div>' +
+        '<div class="empty-ico">' + emptyIcon() + '</div>' +
         '<h3>아직 담아둔 곳이 없어요</h3>' +
         '<p>인스타 릴스에서 본 곳, 친구가 알려준 곳을<br>사진과 메모로 빠르게 담아두세요.</p>' +
         '<button type="button" class="btn primary" data-go="add">첫 장소 담기</button>' +
         '</div>';
       return;
     }
-    list.innerHTML = state.userPlaces.map(mineCard).join('') +
+    list.innerHTML = state.userPlaces.map(function (p, i) { return mineCard(p, i); }).join('') +
       '<button type="button" class="add-more" data-go="add">＋ 인스타에서 본 곳 담기</button>';
   }
 
@@ -298,17 +313,10 @@
   function syncBase() {
     var isUser = !!state.base.user;
     $('#baseName').textContent = isUser ? '내 위치 기준' : '삼송역 기준';
-    var note = $('#baseNote');
-    if (isUser) {
-      note.textContent = '삼송역 기준으로 되돌리기';
-      note.setAttribute('data-reset-base', '1');
-    } else {
-      note.textContent = '내 위치를 켜면 실제 거리로 보여드려요';
-      note.removeAttribute('data-reset-base');
-    }
-    var btn = $('#geoBtn');
-    btn.textContent = isUser ? '다시 찾기' : '내 위치';
-    btn.classList.remove('loading');
+    $('#baseNote').textContent = isUser
+      ? '눌러서 삼송역으로 되돌리기'
+      : '내 위치를 켜면 실제 거리로 보여드려요';
+    $('#geoBtn').classList.remove('loading');
   }
 
   function syncRadius() {
@@ -421,15 +429,17 @@
     }).join('');
 
     $('#detailBody').innerHTML =
+      (p.photo ? '<img class="detail-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)">' : '') +
       '<h3 class="detail-name">' + esc(p.name) + '</h3>' +
       '<div class="detail-sub">' +
         '<span class="dist">' + fmtDist(d) + '</span>' +
-        badgeKind(p) +
-        (p.fee === 'free' ? '<span class="badge free">무료</span>' : '') +
+        '<span class="detail-chip">' + (p.kind === 'indoor' ? '실내' : '야외') + '</span>' +
+        (p.fee === 'free' ? '<span class="detail-chip">무료</span>' : '') +
+        (!isOpenToday(p) ? '<span class="detail-chip">오늘 휴무</span>' : '') +
       '</div>' +
       '<dl class="detail-list">' + rows + '</dl>' +
       '<div class="detail-tip"><b>한 줄 팁</b>' + esc(p.tip) + '</div>' +
-      '<p class="detail-source">출처 · ' + esc(p.sourceName) + ' (2026-12-03 확인). 방문 전 영업시간을 한 번 더 확인해 주세요.</p>';
+      '<p class="detail-source">출처 · ' + esc(p.sourceName) + ' (2026-12-03 확인). 사진은 디자인 시안용 이미지예요. 방문 전 영업시간을 한 번 더 확인해 주세요.</p>';
 
     $('#detailKakao').href = kakaoTo(p);
     $('#detailNaver').href = naverSearch(p);
@@ -596,6 +606,30 @@
     });
   }
 
+  /* ── 위치 ── */
+  function useMyLocation() {
+    if (!navigator.geolocation) { toast('이 브라우저에서는 위치를 쓸 수 없어요'); return; }
+    var btn = $('#geoBtn');
+    btn.classList.add('loading');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      state.base = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        name: '내 위치',
+        user: true
+      };
+      save();
+      syncBase();
+      renderExplore();
+      renderSaved();
+      toast('내 위치 기준으로 거리를 다시 계산했어요');
+    }, function () {
+      btn.classList.remove('loading');
+      syncBase();
+      toast('위치를 못 찾았어요. 삼송역 기준으로 보여드릴게요.');
+    }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+  }
+
   /* ── 이벤트 ── */
   function bind() {
     document.addEventListener('click', function (e) {
@@ -681,18 +715,32 @@
 
       var closeBtn = t.closest('[data-close]');
       if (closeBtn) { closeSheet(closeBtn.getAttribute('data-close')); return; }
+    });
 
-      if (t.closest('[data-reset-base]')) {
+    function openFilter(focusAge) {
+      syncFilters();
+      openSheet('filterSheet');
+      if (focusAge) {
+        requestAnimationFrame(function () {
+          var el = $('#filterSheet [data-group="age"]');
+          if (el) el.scrollIntoView({ block: 'center' });
+        });
+      }
+    }
+
+    $('#filterBtn').addEventListener('click', function () { openFilter(false); });
+    $('#ageBtn').addEventListener('click', function () { openFilter(true); });
+
+    $('#geoBtn').addEventListener('click', useMyLocation);
+
+    $('#baseName').addEventListener('click', function () {
+      if (state.base.user) {
         state.base = Object.assign({}, DEFAULT_BASE);
         save(); syncBase(); renderExplore(); renderSaved();
         toast('삼송역 기준으로 돌아왔어요');
-        return;
+      } else {
+        toast('지금은 삼송역 기준이에요. ‘내 주변’을 누르면 내 위치로 찾아요.');
       }
-    });
-
-    $('#filterBtn').addEventListener('click', function () {
-      syncFilters();
-      openSheet('filterSheet');
     });
 
     $$('#filterSheet .seg button').forEach(function (btn) {
@@ -719,31 +767,6 @@
     $('#applyFilters').addEventListener('click', function () { closeSheet('filterSheet'); });
 
     $('#addBtn').addEventListener('click', openAdd);
-
-    $('#geoBtn').addEventListener('click', function () {
-      if (!navigator.geolocation) { toast('이 브라우저에서는 위치를 쓸 수 없어요'); return; }
-      var btn = $('#geoBtn');
-      btn.classList.add('loading');
-      btn.textContent = '찾는 중';
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        state.base = {
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          name: '내 위치',
-          user: true
-        };
-        save();
-        syncBase();
-        renderExplore();
-        renderSaved();
-        btn.blur();
-        toast('내 위치 기준으로 거리를 다시 계산했어요');
-      }, function () {
-        btn.classList.remove('loading');
-        syncBase();
-        toast('위치를 못 찾았어요. 삼송역 기준으로 보여드릴게요.');
-      }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
-    });
 
     $('#photoDrop').addEventListener('click', function (e) {
       if (e.target.closest('button')) return;
