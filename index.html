@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>아이와 오늘 어디가지?</title>
-<meta name="description" content="삼송·고양에서 아이와 갈 만한 곳을 거리순으로. 실내·무료·주차 필터와 인스타에서 본 장소 킵까지.">
-<meta name="theme-color" content="#FFFDF7">
+<meta name="description" content="내 주변에서 찾는 아이와의 하루">
+<meta name="theme-color" content="#FFFEFA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="오늘 어디가지">
@@ -14,7 +14,8 @@
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -26,67 +27,46 @@
     <!-- 둘러보기 -->
     <section class="view" id="view-explore">
 
-      <header class="hero">
-        <h1 class="hero-title">아이와<br>오늘 어디가지?</h1>
-        <p class="hero-sub">고민 말고, 가까운 곳부터.</p>
-        <svg class="hero-wave" viewBox="0 0 390 64" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 26c42 16 84 15 126 4s84-18 126-9 96 20 138 5v38H0z" fill="#DCEBF7"/>
-        </svg>
-        <span class="hero-friend" aria-hidden="true">
-          <svg viewBox="0 0 100 100"><path fill="#2C5FD1" d="M50 6c19 0 31 11 31 27 0 10-6 16-6 26 0 13-11 25-25 25S25 72 25 59c0-10-6-16-6-26C19 17 31 6 50 6z"/><ellipse cx="41" cy="44" rx="7" ry="9" fill="#fff"/><circle cx="43.6" cy="46.4" r="4.2" fill="#1C1B1A"/><ellipse cx="59" cy="44" rx="7" ry="9" fill="#fff"/><circle cx="61.6" cy="46.4" r="4.2" fill="#1C1B1A"/><path d="M84 16l9-7M88 25l11-2" stroke="#F6C544" stroke-width="4" stroke-linecap="round"/></svg>
-        </span>
+      <a class="home-admin-login" href="https://where-with-kids-today.byredpick.chatgpt.site/admin" target="_blank" rel="noopener">관리자 로그인 · 장소 관리 ↗</a>
+
+      <header class="header approved-header">
+        <span class="friend red" aria-hidden="true"></span>
+        <h1>아이와<br><span class="title-last">오늘 어디가지<span class="question">?</span></span></h1>
+        <p class="subtitle">고민 말고, 가까운 곳부터.</p>
       </header>
 
-      <div class="pills" role="group" aria-label="찾기 도구">
-        <button type="button" class="pill pill-main" id="geoBtn">
-          <span class="pill-ico" aria-hidden="true">
-            <svg viewBox="0 0 100 100"><path fill="#E9432B" d="M50 8c15 0 26 11 26 26 0 19-26 40-26 40S24 47 24 34C24 19 35 8 50 8z"/><ellipse cx="43" cy="33" rx="5.6" ry="7" fill="#fff"/><circle cx="45" cy="34.6" r="3.2" fill="#1C1B1A"/><ellipse cx="57" cy="33" rx="5.6" ry="7" fill="#fff"/><circle cx="59" cy="34.6" r="3.2" fill="#1C1B1A"/></svg>
-          </span>
-          내 주변
+      <div class="filters">
+        <button type="button" id="geoBtn" aria-label="내 주변">
+          <svg aria-hidden="true" width="28" height="32" viewBox="0 0 32 36"><path d="M16 35S1 18 1 12a15 12 0 0 1 30 0c0 6-15 23-15 23" fill="#ff6038"></path><ellipse cx="11" cy="14" rx="4" ry="5" fill="white"></ellipse><ellipse cx="22" cy="14" rx="4" ry="5" fill="white"></ellipse><ellipse cx="12" cy="14" rx="2.5" ry="3.5"></ellipse><ellipse cx="21" cy="14" rx="2.5" ry="3.5"></ellipse><path d="M14 21q3 4 6 0" fill="none" stroke="#292622" stroke-width="1.8" stroke-linecap="round"></path></svg>
+          <span>내 주변</span>
         </button>
-        <button type="button" class="pill" id="ageBtn">
-          <span class="pill-ico" aria-hidden="true">
-            <svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#FFE7C2" stroke="#E6C089" stroke-width="3"/><circle cx="40" cy="49" r="4.6" fill="#3A322A"/><circle cx="60" cy="49" r="4.6" fill="#3A322A"/><path d="M44 63c4 3.4 8 3.4 12 0" stroke="#3A322A" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M46 23c1-6 5-8.6 10-8.6" stroke="#8A6A45" stroke-width="3.6" fill="none" stroke-linecap="round"/></svg>
-          </span>
-          아이 연령 <b class="plus">+</b>
+        <button type="button" id="ageBtn">
+          <svg aria-hidden="true" width="28" height="32" viewBox="0 0 32 36"><circle cx="16" cy="18" r="15" fill="#fff0ce"></circle><ellipse cx="11" cy="14" rx="4" ry="5" fill="white"></ellipse><ellipse cx="22" cy="14" rx="4" ry="5" fill="white"></ellipse><ellipse cx="12" cy="14" rx="2.5" ry="3.5"></ellipse><ellipse cx="21" cy="14" rx="2.5" ry="3.5"></ellipse><path d="M14 21q3 4 6 0" fill="none" stroke="#292622" stroke-width="1.8" stroke-linecap="round"></path><circle cx="6" cy="20" r="2" fill="#ffb397"></circle><circle cx="27" cy="20" r="2" fill="#ffb397"></circle></svg>
+          <span>아이 연령 +</span>
         </button>
-        <button type="button" class="pill" id="filterBtn">
-          <span class="pill-ico" aria-hidden="true">
-            <svg viewBox="0 0 100 100"><path fill="#3E9B57" d="M48 88c-2-22 2-44 22-60 12 14 8 40-6 52-6 5-12 8-16 8z"/><path fill="#57AE6B" d="M40 90c-14-6-22-20-20-36 16 0 28 12 30 26-2 6-6 9-10 10z"/><circle cx="47" cy="66" r="5" fill="#fff"/><circle cx="48.4" cy="66.6" r="2.8" fill="#1C1B1A"/><circle cx="59" cy="58" r="4" fill="#fff"/><circle cx="60" cy="58.4" r="2.2" fill="#1C1B1A"/><path d="M28 22l6-8M22 30l-8-3" stroke="#F26A3D" stroke-width="4" stroke-linecap="round"/></svg>
-          </span>
-          조건 <span class="chip-count" id="filterCount" hidden>0</span>
+        <button type="button" id="filterBtn">
+          <span class="filter-leaf"><span aria-hidden="true" class="friend green"></span></span>
+          <span>조건<span class="chip-count" id="filterCount" hidden>0</span></span>
         </button>
       </div>
 
-      <div class="locbar">
-        <svg class="loc-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
-        <button type="button" class="loc-name" id="baseName">삼송역 기준</button>
-        <span class="loc-hint" id="baseNote">내 위치를 켜면 실제 거리로 보여드려요</span>
+      <div class="origin-status">
+        <button type="button" id="geoBtn2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          현재 위치로 찾기
+        </button>
+        <span class="location-divider" aria-hidden="true">|</span>
+        <button type="button" id="locBtn">
+          다른 위치 설정
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+        </button>
       </div>
 
-      <div class="radius" id="radiusRow" role="group" aria-label="검색 반경">
-        <span class="radius-label">반경</span>
-        <button type="button" data-radius="3">3km</button>
-        <button type="button" data-radius="5">5km</button>
-        <button type="button" data-radius="10">10km</button>
-        <button type="button" data-radius="all" class="on">전체</button>
+      <div class="list-heading">
+        <h2>가까운 곳부터 둘러봐요</h2>
+        <span id="resultCount">–</span>
       </div>
-
-      <div class="chips" id="quickFilters" aria-label="빠른 필터">
-        <button type="button" class="chip" data-quick="indoor">실내</button>
-        <button type="button" class="chip" data-quick="outdoor">야외</button>
-        <button type="button" class="chip" data-quick="free">무료</button>
-        <button type="button" class="chip" data-quick="parking">주차</button>
-        <button type="button" class="chip" data-quick="openToday">오늘 열림</button>
-      </div>
-
-      <div class="list-head">
-        <h2 class="list-title">
-          <svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l-3 6M13 2l-3 7M19 4l-3 6" stroke="#4A80E8" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
-          가까운 곳부터 둘러봐요
-        </h2>
-        <span id="resultCount" class="list-count">–</span>
-      </div>
+      <p class="connection-note" id="baseNote">위치 설정 후 가까운 순으로 보여드려요.</p>
 
       <div class="cards" id="exploreList"></div>
 
@@ -96,15 +76,13 @@
     <!-- 저장 -->
     <section class="view hidden" id="view-saved">
       <header class="page-head">
+        <span class="page-friend" aria-hidden="true"></span>
         <h1>저장한 장소</h1>
         <p>다음에 가고 싶은 곳을 모았어요.</p>
-        <span class="page-friend" aria-hidden="true">
-          <svg viewBox="0 0 100 100"><path fill="#7C86EA" d="M18 66c0-10 8-16 16-16 2-8 9-13 17-13s15 5 17 13c8 0 16 6 16 16 0 10-8 17-18 17H36c-10 0-18-7-18-17z"/><ellipse cx="43" cy="64" rx="6.4" ry="8" fill="#fff"/><circle cx="45.4" cy="66" r="3.6" fill="#1C1B1A"/><ellipse cx="61" cy="64" rx="6.4" ry="8" fill="#fff"/><circle cx="63.4" cy="66" r="3.6" fill="#1C1B1A"/><path d="M78 20l6-6M80 30l9 1" stroke="#F26A3D" stroke-width="4" stroke-linecap="round"/></svg>
-        </span>
       </header>
-      <div class="list-head">
-        <h2 class="list-title">마음에 담아둔 곳</h2>
-        <span id="savedCount" class="list-count">–</span>
+      <div class="list-heading">
+        <h2>마음에 담아둔 곳</h2>
+        <span id="savedCount">–</span>
       </div>
       <div class="cards" id="savedList"></div>
     </section>
@@ -112,19 +90,17 @@
     <!-- 내 장소 -->
     <section class="view hidden" id="view-mine">
       <header class="page-head">
+        <span class="page-friend" aria-hidden="true"></span>
         <h1>내 장소</h1>
         <p>인스타에서 본 곳, 친구가 알려준 곳.</p>
         <div class="mine-tools">
           <button type="button" class="mini-btn" id="exportBtn">내보내기</button>
           <button type="button" class="mini-btn" id="importBtn">불러오기</button>
         </div>
-        <span class="page-friend" aria-hidden="true">
-          <svg viewBox="0 0 100 100"><path fill="#F6C544" d="M8 74a42 42 0 0 1 84 0z"/><ellipse cx="42" cy="64" rx="6" ry="7.6" fill="#fff"/><circle cx="44" cy="65.4" r="3.4" fill="#1C1B1A"/><ellipse cx="59" cy="64" rx="6" ry="7.6" fill="#fff"/><circle cx="61" cy="65.4" r="3.4" fill="#1C1B1A"/><path d="M20 24l6-8M87 22l-5-7" stroke="#4A80E8" stroke-width="4" stroke-linecap="round"/></svg>
-        </span>
       </header>
-      <div class="list-head">
-        <h2 class="list-title">내가 담은 곳</h2>
-        <span id="mineCount" class="list-count">–</span>
+      <div class="list-heading">
+        <h2>내가 담은 곳</h2>
+        <span id="mineCount">–</span>
       </div>
       <div class="cards" id="mineList"></div>
       <p class="data-note">이 브라우저에만 저장돼요. 기기를 바꾸기 전에는 ‘내보내기’로 백업해 주세요.</p>
@@ -132,30 +108,30 @@
 
   </main>
 
-  <nav class="tabbar" aria-label="주요 화면">
-    <button type="button" data-view="explore" class="on">
+  <nav class="bottom-nav" aria-label="하단 메뉴">
+    <button type="button" data-view="explore" class="on" aria-current="page">
       <span class="nav-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
       </span>
       <span>오늘어디가지</span>
     </button>
     <button type="button" data-view="saved">
-      <span class="nav-icon tab-badge-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
-        <span class="tab-badge" id="favBadge" hidden>0</span>
+      <span class="nav-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></svg>
+        <!--<span class="tab-badge" id="favBadge" hidden>0</span>-->
       </span>
       <span>저장</span>
     </button>
-    <button type="button" id="addBtn" class="tab-add">
+    <button type="button" id="addBtn" class="nav-add">
       <span class="nav-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
       </span>
       <span>장소등록</span>
     </button>
     <button type="button" data-view="mine">
-      <span class="nav-icon tab-badge-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg>
-        <span class="tab-badge" id="mineBadge" hidden>0</span>
+      <span class="nav-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <!--<span class="tab-badge" id="mineBadge" hidden>0</span>-->
       </span>
       <span>MY</span>
     </button>
@@ -163,74 +139,92 @@
 
 </div>
 
-<!-- 필터 시트 -->
+<!-- 조건 시트 -->
 <div class="sheet-wrap" id="filterSheet" hidden>
   <div class="sheet-backdrop" data-close="filterSheet"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="filterTitle">
-    <div class="sheet-grip" aria-hidden="true"></div>
-    <div class="sheet-head">
-      <h2 id="filterTitle">오늘의 조건</h2>
-      <button type="button" class="sheet-x" data-close="filterSheet" aria-label="닫기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <p class="sheet-sub">아이와 어떤 곳에 가고 싶나요?</p>
+    <div class="handle" aria-hidden="true"></div>
+    <button type="button" class="icon-button close" data-close="filterSheet" aria-label="닫기">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+    </button>
+    <h2 id="filterTitle">오늘의 조건</h2>
+    <p class="muted">아이와 어떤 곳에 가고 싶나요?</p>
 
-    <div class="field">
-      <p class="field-label">어디서 놀까 <small>실내·야외</small></p>
-      <div class="seg" data-group="kind">
-        <button type="button" data-fv="all">전체</button>
-        <button type="button" data-fv="indoor">실내</button>
-        <button type="button" data-fv="outdoor">야외</button>
-      </div>
+    <h3 class="filter-heading">공간</h3>
+    <div class="options" data-group="kind">
+      <button type="button" data-fv="all">전체</button>
+      <button type="button" data-fv="indoor">실내</button>
+      <button type="button" data-fv="outdoor">야외</button>
     </div>
 
-    <div class="field">
-      <p class="field-label">비용</p>
-      <div class="seg" data-group="fee">
-        <button type="button" data-fv="all">전체</button>
-        <button type="button" data-fv="free">무료</button>
-        <button type="button" data-fv="paid">유료</button>
-      </div>
+    <h3 class="filter-heading">비용</h3>
+    <div class="options" data-group="fee">
+      <button type="button" data-fv="all">전체</button>
+      <button type="button" data-fv="free">무료</button>
+      <button type="button" data-fv="paid">유료</button>
     </div>
 
-    <div class="field">
-      <p class="field-label">아이 나이</p>
-      <div class="seg" data-group="age">
-        <button type="button" data-fv="all">전체</button>
-        <button type="button" data-fv="0-3">0–3세</button>
-        <button type="button" data-fv="4-7">4–7세</button>
-        <button type="button" data-fv="elementary">초등</button>
-      </div>
+    <h3 class="filter-heading">아이 나이</h3>
+    <div class="options" data-group="age">
+      <button type="button" data-fv="all">전체</button>
+      <button type="button" data-fv="0-3">0–3세</button>
+      <button type="button" data-fv="4-7">4–7세</button>
+      <button type="button" data-fv="elementary">초등</button>
     </div>
 
-    <div class="field">
-      <p class="field-label">방문할 요일 <small>문 닫는 곳은 빼드려요</small></p>
-      <div class="seg week" data-group="day">
-        <button type="button" data-fv="">무관</button>
-        <button type="button" data-fv="1">월</button>
-        <button type="button" data-fv="2">화</button>
-        <button type="button" data-fv="3">수</button>
-        <button type="button" data-fv="4">목</button>
-        <button type="button" data-fv="5">금</button>
-        <button type="button" data-fv="6">토</button>
-        <button type="button" data-fv="0">일</button>
-      </div>
+    <h3 class="filter-heading">방문할 요일 <small>문 닫는 곳은 빼드려요</small></h3>
+    <div class="options week" data-group="day">
+      <button type="button" data-fv="">무관</button>
+      <button type="button" data-fv="1">월</button>
+      <button type="button" data-fv="2">화</button>
+      <button type="button" data-fv="3">수</button>
+      <button type="button" data-fv="4">목</button>
+      <button type="button" data-fv="5">금</button>
+      <button type="button" data-fv="6">토</button>
+      <button type="button" data-fv="0">일</button>
     </div>
 
-    <div class="field">
-      <div class="toggle-row">
-        <div>
-          <p class="field-label tight">주차 가능한 곳만</p>
-          <p class="field-hint">차 가져갈 때 편해요</p>
-        </div>
-        <button type="button" class="switch" data-toggle="parking" role="switch" aria-checked="false"><span></span></button>
-      </div>
+    <h3 class="filter-heading">주차</h3>
+    <div class="options" data-group="parking">
+      <button type="button" data-fv="">상관없어요</button>
+      <button type="button" data-fv="1">주차 가능한 곳만</button>
     </div>
 
-    <div class="sheet-foot">
-      <button type="button" class="btn ghost" id="resetFilters">초기화</button>
-      <button type="button" class="btn primary" id="applyFilters">결과 보기</button>
+    <div class="sheet-actions">
+      <button type="button" class="secondary" id="resetFilters">초기화</button>
+      <button type="button" class="primary" id="applyFilters">적용하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 위치 설정 시트 -->
+<div class="sheet-wrap" id="locSheet" hidden>
+  <div class="sheet-backdrop" data-close="locSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="locTitle">
+    <div class="handle" aria-hidden="true"></div>
+    <button type="button" class="icon-button close" data-close="locSheet" aria-label="닫기">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+    </button>
+    <h2 id="locTitle">어디에서 출발하나요?</h2>
+    <p class="muted">지금 있는 곳이나 기준점을 정하면 가까운 순으로 보여드려요.</p>
+
+    <h3 class="filter-heading">출발 위치</h3>
+    <div class="options">
+      <button type="button" id="locCurrent">현재 위치로 찾기</button>
+      <button type="button" id="locSamsong">삼송역 기준</button>
+    </div>
+
+    <h3 class="filter-heading">반경</h3>
+    <div class="options" id="radiusOpts">
+      <button type="button" data-radius="3">3km</button>
+      <button type="button" data-radius="5">5km</button>
+      <button type="button" data-radius="10">10km</button>
+      <button type="button" data-radius="all">전체</button>
+    </div>
+
+    <p class="muted" id="locBaseText">지금은 삼송역 기준이에요.</p>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="locApply">확인</button>
     </div>
   </div>
 </div>
@@ -239,20 +233,18 @@
 <div class="sheet-wrap" id="addSheet" hidden>
   <div class="sheet-backdrop" data-close="addSheet"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
-    <div class="sheet-grip" aria-hidden="true"></div>
-    <div class="sheet-head">
-      <h2 id="addTitle">장소 등록</h2>
-      <button type="button" class="sheet-x" data-close="addSheet" aria-label="닫기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <p class="sheet-sub">인스타에서 본 곳, 친구가 알려준 곳을 담아두세요.</p>
+    <div class="handle" aria-hidden="true"></div>
+    <button type="button" class="icon-button close" data-close="addSheet" aria-label="닫기">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+    </button>
+    <h2 id="addTitle">장소 등록</h2>
+    <p class="muted">인스타에서 본 곳, 친구가 알려준 곳을 담아두세요.</p>
 
     <div class="photo-drop" id="photoDrop">
       <input type="file" id="photoInput" accept="image/*" hidden>
       <div class="photo-empty" id="photoEmpty">
         <span class="photo-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.4"/><path d="M7 5l1.4-2h7.2L17 5"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.4"/><path d="M7 5l1.4-2h7.2L17 5"/></svg>
         </span>
         <strong>캡처 사진 붙이기</strong>
         <span>릴스·피드 스크린샷을 넣어두면 나중에 찾기 쉬워요</span>
@@ -266,36 +258,28 @@
       </div>
     </div>
 
-    <div class="field">
-      <label class="field-label" for="inName">장소 이름 <em>*</em></label>
-      <input class="input" id="inName" type="text" placeholder="예) 파주 지혜의숲" autocomplete="off">
+    <label for="inName">장소 이름 <em>*</em></label>
+    <input id="inName" type="text" placeholder="예) 파주 지혜의숲" autocomplete="off">
+
+    <label for="inRegion">지역 / 주소</label>
+    <input id="inRegion" type="text" placeholder="예) 파주 출판단지 · 회헌로 34" autocomplete="off">
+
+    <label for="inMemo">한 줄 메모</label>
+    <input id="inMemo" type="text" maxlength="80" placeholder="예) 주차 넉넉, 모래놀이, 주말엔 붐벼요">
+
+    <label>태그</label>
+    <div class="tag-picks" id="tagPicks">
+      <button type="button" data-tag="실내">실내</button>
+      <button type="button" data-tag="야외">야외</button>
+      <button type="button" data-tag="주차 편해요">주차 편해요</button>
+      <button type="button" data-tag="수유실">수유실</button>
+      <button type="button" data-tag="무료">무료</button>
+      <button type="button" data-tag="예약 필요">예약 필요</button>
+      <button type="button" data-tag="맛집">맛집</button>
     </div>
 
-    <div class="field">
-      <label class="field-label" for="inRegion">지역 / 주소</label>
-      <input class="input" id="inRegion" type="text" placeholder="예) 파주 출판단지 · 회헌로 34" autocomplete="off">
-    </div>
-
-    <div class="field">
-      <label class="field-label" for="inMemo">한 줄 메모</label>
-      <input class="input" id="inMemo" type="text" maxlength="80" placeholder="예) 주차 넉넉, 모래놀이, 주말엔 붐벼요">
-    </div>
-
-    <div class="field">
-      <p class="field-label">태그</p>
-      <div class="tag-picks" id="tagPicks">
-        <button type="button" data-tag="실내">실내</button>
-        <button type="button" data-tag="야외">야외</button>
-        <button type="button" data-tag="주차 편해요">주차 편해요</button>
-        <button type="button" data-tag="수유실">수유실</button>
-        <button type="button" data-tag="무료">무료</button>
-        <button type="button" data-tag="예약 필요">예약 필요</button>
-        <button type="button" data-tag="맛집">맛집</button>
-      </div>
-    </div>
-
-    <div class="sheet-foot">
-      <button type="button" class="btn primary wide" id="savePlace">내 장소에 저장</button>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="savePlace">내 장소에 저장</button>
     </div>
   </div>
 </div>
@@ -304,17 +288,15 @@
 <div class="sheet-wrap" id="detailSheet" hidden>
   <div class="sheet-backdrop" data-close="detailSheet"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-    <div class="sheet-grip" aria-hidden="true"></div>
-    <div class="sheet-head">
-      <h2 id="detailTitle">장소 정보</h2>
-      <button type="button" class="sheet-x" data-close="detailSheet" aria-label="닫기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
+    <div class="handle" aria-hidden="true"></div>
+    <button type="button" class="icon-button close" data-close="detailSheet" aria-label="닫기">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+    </button>
+    <h2 id="detailTitle">장소 정보</h2>
     <div id="detailBody" class="detail-body"></div>
-    <div class="sheet-foot detail-foot">
-      <a class="btn ghost" id="detailKakao" href="#" target="_blank" rel="noopener">카카오맵 길찾기</a>
-      <a class="btn ghost" id="detailNaver" href="#" target="_blank" rel="noopener">네이버지도</a>
+    <div class="sheet-actions">
+      <a class="secondary" id="detailKakao" href="#" target="_blank" rel="noopener">카카오맵 길찾기</a>
+      <a class="secondary" id="detailNaver" href="#" target="_blank" rel="noopener">네이버지도</a>
     </div>
   </div>
 </div>

@@ -8,23 +8,13 @@
   var DEFAULT_BASE = { lat: 37.653096, lng: 126.895559, name: '삼송역', user: false };
 
   var HEART_SVG =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>';
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>';
 
   var CHEV =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 
-  var FRIEND = {
-    flower:
-      '<svg viewBox="0 0 100 100"><g fill="#F2673B"><circle cx="50" cy="24" r="19"/><circle cx="76" cy="38" r="19"/><circle cx="76" cy="66" r="19"/><circle cx="50" cy="80" r="19"/><circle cx="24" cy="66" r="19"/><circle cx="24" cy="38" r="19"/><circle cx="50" cy="52" r="26"/></g><ellipse cx="42" cy="52" rx="7" ry="9" fill="#fff"/><circle cx="44.4" cy="54" r="4" fill="#1C1B1A"/><ellipse cx="58" cy="52" rx="7" ry="9" fill="#fff"/><circle cx="60.4" cy="54" r="4" fill="#1C1B1A"/></svg>',
-    purple:
-      '<svg viewBox="0 0 100 100"><path fill="#7C86EA" d="M18 66c0-10 8-16 16-16 2-8 9-13 17-13s15 5 17 13c8 0 16 6 16 16 0 10-8 17-18 17H36c-10 0-18-7-18-17z"/><ellipse cx="43" cy="64" rx="6.4" ry="8" fill="#fff"/><circle cx="45.4" cy="66" r="3.6" fill="#1C1B1A"/><ellipse cx="61" cy="64" rx="6.4" ry="8" fill="#fff"/><circle cx="63.4" cy="66" r="3.6" fill="#1C1B1A"/></svg>',
-    yellow:
-      '<svg viewBox="0 0 100 100"><path fill="#F6C544" d="M8 74a42 42 0 0 1 84 0z"/><ellipse cx="42" cy="64" rx="6" ry="7.6" fill="#fff"/><circle cx="44" cy="65.4" r="3.4" fill="#1C1B1A"/><ellipse cx="59" cy="64" rx="6" ry="7.6" fill="#fff"/><circle cx="61" cy="65.4" r="3.4" fill="#1C1B1A"/></svg>',
-    blue:
-      '<svg viewBox="0 0 100 100"><path fill="#2C5FD1" d="M50 6c19 0 31 11 31 27 0 10-6 16-6 26 0 13-11 25-25 25S25 72 25 59c0-10-6-16-6-26C19 17 31 6 50 6z"/><ellipse cx="41" cy="44" rx="7" ry="9" fill="#fff"/><circle cx="43.6" cy="46.4" r="4.2" fill="#1C1B1A"/><ellipse cx="59" cy="44" rx="7" ry="9" fill="#fff"/><circle cx="61.6" cy="46.4" r="4.2" fill="#1C1B1A"/></svg>'
-  };
-
-  var PEEKS = [FRIEND.flower, FRIEND.purple, FRIEND.yellow, FRIEND.blue];
+  /* friends-transparent.png 스프라이트의 친구들 */
+  var PEEKS = ['red', 'purple', 'yellow'];
 
   var state = {
     view: 'explore',
@@ -160,7 +150,9 @@
 
   /* ── 카드 ── */
   function peekChar(i) {
-    return '<span class="peek p' + (i % 4) + '" aria-hidden="true">' + PEEKS[i % 4] + '</span>';
+    if (i % 4 === 3) return '';
+    var at = i % 3;
+    return '<span class="peek p' + at + '" aria-hidden="true"><span class="friend ' + PEEKS[at] + '"></span></span>';
   }
 
   function hashTags(tags, limit) {
@@ -173,20 +165,19 @@
     var fav = state.favorites.has(p.id);
     var tags = hashTags(p.tags, 2);
     var photo = p.photo
-      ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)" loading="lazy">'
+      ? '<img class="card-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)" loading="lazy">'
       : '';
-    return '<article class="card" data-card="' + esc(p.id) + '">' +
-      '<div class="card-photo">' + photo + peekChar(i) + '</div>' +
-      '<div class="card-body">' +
-        '<span class="card-tab" aria-hidden="true"></span>' +
-        '<h3>' + esc(p.name) + CHEV + '</h3>' +
-        '<p class="card-region">' + esc(p.region || '') + '</p>' +
-        (tags ? '<div class="card-tags">' + tags + '</div>' : '') +
-        '<div class="card-foot"><span class="dist">' + fmtDist(p.distance) + '</span>' +
+    return '<article class="place-card" data-card="' + esc(p.id) + '">' +
+      '<button type="button" class="place-open" data-detail="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 자세히 보기">' +
+        '<span class="photo-wrap">' + photo + peekChar(i) + '</span>' +
+        '<span class="card-copy">' +
+          '<span class="card-tab" aria-hidden="true"></span>' +
+          '<span class="card-title">' + esc(p.name) + CHEV + '</span>' +
+          (p.region ? '<span class="card-region">' + esc(p.region) + '</span>' : '') +
+          (tags ? '<span class="tags">' + tags + '</span>' : '') +
           (p.photo ? '<span class="photo-note">사진은 시안용</span>' : '') +
-        '</div>' +
-      '</div>' +
-      '<button type="button" class="card-tap" data-detail="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 자세히 보기"></button>' +
+        '</span>' +
+      '</button>' +
       '<button type="button" class="heart' + (fav ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(p.name) + ' 찜하기">' + HEART_SVG + '</button>' +
       '</article>';
   }
@@ -195,22 +186,22 @@
     var fav = state.favorites.has(p.id);
     var tags = hashTags(p.tags, 3);
     var photo = p.photo
-      ? '<div class="card-photo"><img src="' + p.photo + '" alt="' + esc(p.name) + ' 사진"></div>'
-      : '<div class="card-photo"><span class="photo-empty-mini">' + FRIEND.yellow.replace('<svg', '<svg width="22" height="22"') + '<span>내가 담은 곳</span></span></div>';
+      ? '<span class="photo-wrap"><img class="card-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진"></span>'
+      : '<span class="photo-wrap"><span class="card-photo photo-empty-mini"><span class="friend purple"></span><span>내가 담은 곳</span></span></span>';
     var mapHref = 'https://map.kakao.com/link/search/' + encodeURIComponent(p.name + (p.region ? ' ' + p.region : ''));
-    return '<article class="card mine-card" data-card="' + esc(p.id) + '">' +
+    return '<article class="place-card mine-card" data-card="' + esc(p.id) + '">' +
       photo +
-      '<div class="card-body">' +
+      '<span class="card-copy">' +
         '<span class="card-tab" aria-hidden="true"></span>' +
-        '<h3>' + esc(p.name) + '</h3>' +
-        (p.region ? '<p class="card-region">' + esc(p.region) + '</p>' : '') +
-        (p.memo ? '<p class="card-region memo-line">' + esc(p.memo) + '</p>' : '') +
-        (tags ? '<div class="card-tags">' + tags + '</div>' : '') +
-        '<div class="mine-links">' +
+        '<span class="card-title">' + esc(p.name) + '</span>' +
+        (p.region ? '<span class="card-region">' + esc(p.region) + '</span>' : '') +
+        (p.memo ? '<span class="card-region memo-line">' + esc(p.memo) + '</span>' : '') +
+        (tags ? '<span class="tags">' + tags + '</span>' : '') +
+        '<span class="mine-links">' +
           '<a href="' + mapHref + '" target="_blank" rel="noopener">지도</a>' +
           '<button type="button" class="del" data-del="' + esc(p.id) + '">삭제</button>' +
-        '</div>' +
-      '</div>' +
+        '</span>' +
+      '</span>' +
       '<button type="button" class="heart' + (fav ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(p.name) + ' 찜하기">' + HEART_SVG + '</button>' +
       '</article>';
   }
@@ -300,65 +291,54 @@
   }
 
   function updateBadges() {
-    var fav = state.favorites.size;
-    var mine = state.userPlaces.length;
     var favEl = $('#favBadge'), mineEl = $('#mineBadge');
-    favEl.hidden = fav === 0;
-    favEl.textContent = fav > 99 ? '99+' : String(fav);
-    mineEl.hidden = mine === 0;
-    mineEl.textContent = mine > 99 ? '99+' : String(mine);
+    if (favEl) {
+      favEl.hidden = state.favorites.size === 0;
+      favEl.textContent = state.favorites.size > 99 ? '99+' : String(state.favorites.size);
+    }
+    if (mineEl) {
+      mineEl.hidden = state.userPlaces.length === 0;
+      mineEl.textContent = state.userPlaces.length > 99 ? '99+' : String(state.userPlaces.length);
+    }
   }
 
   /* ── 위치·반경 UI ── */
   function syncBase() {
     var isUser = !!state.base.user;
-    $('#baseName').textContent = isUser ? '내 위치 기준' : '삼송역 기준';
     $('#baseNote').textContent = isUser
-      ? '눌러서 삼송역으로 되돌리기'
-      : '내 위치를 켜면 실제 거리로 보여드려요';
+      ? '내 위치 기준으로 가까운 순이에요.'
+      : '위치 설정 후 가까운 순으로 보여드려요.';
+    $('#locBaseText').textContent = isUser
+      ? '지금은 내 위치 기준이에요.'
+      : '지금은 삼송역 기준이에요.';
     $('#geoBtn').classList.remove('loading');
+    $('#geoBtn2').classList.remove('loading');
   }
 
   function syncRadius() {
-    $$('#radiusRow [data-radius]').forEach(function (b) {
+    $$('#radiusOpts [data-radius]').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-radius') === String(state.radius));
     });
   }
 
   function syncFilters() {
     var f = state.filters;
-    $$('#quickFilters [data-quick]').forEach(function (b) {
-      var q = b.getAttribute('data-quick');
-      var on = (q === 'indoor' && f.kind === 'indoor') ||
-        (q === 'outdoor' && f.kind === 'outdoor') ||
-        (q === 'free' && f.fee === 'free') ||
-        (q === 'parking' && f.parking) ||
-        (q === 'openToday' && f.day === String(new Date().getDay()));
-      b.classList.toggle('on', !!on);
-    });
-
     var count = filterCount();
     var badge = $('#filterCount');
     badge.hidden = count === 0;
     badge.textContent = String(count);
-    $('#filterBtn').classList.toggle('on', count > 0);
 
-    $$('#filterSheet .seg').forEach(function (group) {
+    $$('#filterSheet .options').forEach(function (group) {
       var key = group.getAttribute('data-group');
       $$('button', group).forEach(function (b) {
-        b.classList.toggle('on', String(f[key]) === b.getAttribute('data-fv'));
+        var val = b.getAttribute('data-fv');
+        var on = key === 'parking'
+          ? String(f.parking ? '1' : '') === val
+          : String(f[key] == null ? '' : f[key]) === val;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     });
-
-    $$('#filterSheet [data-toggle]').forEach(function (sw) {
-      var key = sw.getAttribute('data-toggle');
-      sw.setAttribute('aria-checked', f[key] ? 'true' : 'false');
-    });
-
-    var filtered = (window.PLACES || []).filter(function (p) {
-      return (state.radius === 'all' || distOf(p) <= Number(state.radius)) && matches(p);
-    });
-    $('#applyFilters').textContent = filtered.length + '곳 보기';
   }
 
   /* ── 화면 전환 ── */
@@ -367,7 +347,7 @@
     $$('.view').forEach(function (section) {
       section.classList.toggle('hidden', section.id !== 'view-' + view);
     });
-    $$('.tabbar [data-view]').forEach(function (b) {
+    $$('.bottom-nav [data-view]').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-view') === view);
     });
     window.scrollTo(0, 0);
@@ -432,7 +412,7 @@
       (p.photo ? '<img class="detail-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)">' : '') +
       '<h3 class="detail-name">' + esc(p.name) + '</h3>' +
       '<div class="detail-sub">' +
-        '<span class="dist">' + fmtDist(d) + '</span>' +
+        '<span class="detail-chip dist">' + fmtDist(d) + '</span>' +
         '<span class="detail-chip">' + (p.kind === 'indoor' ? '실내' : '야외') + '</span>' +
         (p.fee === 'free' ? '<span class="detail-chip">무료</span>' : '') +
         (!isOpenToday(p) ? '<span class="detail-chip">오늘 휴무</span>' : '') +
@@ -609,8 +589,8 @@
   /* ── 위치 ── */
   function useMyLocation() {
     if (!navigator.geolocation) { toast('이 브라우저에서는 위치를 쓸 수 없어요'); return; }
-    var btn = $('#geoBtn');
-    btn.classList.add('loading');
+    $('#geoBtn').classList.add('loading');
+    $('#geoBtn2').classList.add('loading');
     navigator.geolocation.getCurrentPosition(function (pos) {
       state.base = {
         lat: pos.coords.latitude,
@@ -624,7 +604,6 @@
       renderSaved();
       toast('내 위치 기준으로 거리를 다시 계산했어요');
     }, function () {
-      btn.classList.remove('loading');
       syncBase();
       toast('위치를 못 찾았어요. 삼송역 기준으로 보여드릴게요.');
     }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
@@ -635,29 +614,13 @@
     document.addEventListener('click', function (e) {
       var t = e.target;
 
-      var viewBtn = t.closest('.tabbar [data-view]');
+      var viewBtn = t.closest('.bottom-nav [data-view]');
       if (viewBtn) { switchView(viewBtn.getAttribute('data-view')); return; }
 
-      var radiusBtn = t.closest('[data-radius]');
+      var radiusBtn = t.closest('#radiusOpts [data-radius]');
       if (radiusBtn) {
         state.radius = radiusBtn.getAttribute('data-radius');
-        save(); syncRadius(); syncFilters(); renderExplore();
-        return;
-      }
-
-      var quick = t.closest('[data-quick]');
-      if (quick) {
-        var q = quick.getAttribute('data-quick');
-        var f = state.filters;
-        if (q === 'indoor') f.kind = f.kind === 'indoor' ? 'all' : 'indoor';
-        if (q === 'outdoor') f.kind = f.kind === 'outdoor' ? 'all' : 'outdoor';
-        if (q === 'free') f.fee = f.fee === 'free' ? 'all' : 'free';
-        if (q === 'parking') f.parking = !f.parking;
-        if (q === 'openToday') {
-          var today = String(new Date().getDay());
-          f.day = f.day === today ? '' : today;
-        }
-        save(); syncFilters(); renderExplore();
+        save(); syncRadius(); renderExplore();
         return;
       }
 
@@ -732,29 +695,25 @@
     $('#ageBtn').addEventListener('click', function () { openFilter(true); });
 
     $('#geoBtn').addEventListener('click', useMyLocation);
+    $('#geoBtn2').addEventListener('click', useMyLocation);
 
-    $('#baseName').addEventListener('click', function () {
-      if (state.base.user) {
-        state.base = Object.assign({}, DEFAULT_BASE);
-        save(); syncBase(); renderExplore(); renderSaved();
-        toast('삼송역 기준으로 돌아왔어요');
-      } else {
-        toast('지금은 삼송역 기준이에요. ‘내 주변’을 누르면 내 위치로 찾아요.');
-      }
+    $('#locBtn').addEventListener('click', function () {
+      syncRadius();
+      openSheet('locSheet');
     });
+    $('#locCurrent').addEventListener('click', useMyLocation);
+    $('#locSamsong').addEventListener('click', function () {
+      state.base = Object.assign({}, DEFAULT_BASE);
+      save(); syncBase(); renderExplore(); renderSaved();
+      toast('삼송역 기준으로 돌아왔어요');
+    });
+    $('#locApply').addEventListener('click', function () { closeSheet('locSheet'); });
 
-    $$('#filterSheet .seg button').forEach(function (btn) {
+    $$('#filterSheet .options button').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var key = btn.closest('.seg').getAttribute('data-group');
-        state.filters[key] = btn.getAttribute('data-fv');
-        save(); syncFilters(); renderExplore();
-      });
-    });
-
-    $$('#filterSheet [data-toggle]').forEach(function (sw) {
-      sw.addEventListener('click', function () {
-        var key = sw.getAttribute('data-toggle');
-        state.filters[key] = !state.filters[key];
+        var key = btn.closest('.options').getAttribute('data-group');
+        var val = btn.getAttribute('data-fv');
+        state.filters[key] = key === 'parking' ? val === '1' : val;
         save(); syncFilters(); renderExplore();
       });
     });
