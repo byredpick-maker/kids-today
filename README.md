@@ -1,10 +1,11 @@
 # 아이와 오늘 어디가지?
 
 삼송·고양에서 **아이와 오늘 갈 곳**을 거리순으로 보여주는 모바일 웹앱입니다.
-정적 HTML/CSS/JS만으로 동작하고, 서버·API 키·결제가 없습니다.
+정적 HTML/CSS/JS로 동작하고, 장소·찜 데이터는 브라우저 `localStorage`에 저장합니다.
+로그인만 Supabase Auth(카카오)를 씁니다.
 
-- 운영 주소(배포 후): `https://kids-today.pages.dev`
-- 저장소: `byredpick-maker/kids-today` (비공개)
+- 운영 주소: `https://byredpick-maker.github.io/kids-today/`
+- 저장소: `byredpick-maker/kids-today`
 - 기준 데이터 확인일: **2026-12-03**
 
 ## 기능
@@ -29,13 +30,34 @@
 index.html            화면 골격 (하단 탭 4개 + 시트 4개)
 css/style.css         디자인 (라이브 사이트 DOM·CSS 그대로 이식, 390px 모바일 우선)
 js/places.js          장소 시드 데이터 10곳 (photo 경로 포함)
-js/app.js             거리 계산 · 필터 · 찜 · 저장 · 백업
+js/app.js             거리 계산 · 필터 · 찜 · 저장 · 백업 · 카카오 로그인
+js/vendor/            supabase-js 2.58.0 (UMD, CDN 대신 저장소에 포함)
 manifest.webmanifest  홈 화면 추가용
 assets/header.jpg     상단 스트라이프 헤더 아트(라이브 /approved-design.jpg)
 assets/friends.png    캐릭터 스프라이트(라이브 /friends-transparent.png)
 assets/icon.svg       앱 아이콘
 assets/places/        장소 카드 사진 10장 (디자인 시안용 생성 이미지)
 ```
+
+## 로그인 (Supabase · 카카오)
+
+`내 장소(MY)` 탭 상단의 계정 줄에서 카카오 로그인·로그아웃을 합니다. Supabase 세션이
+있으면 브라우저에 저장돼 새로고침해도 유지되고, 없으면 로그인 없이 지금처럼 동작합니다.
+
+- Project URL: `https://xrrnmfztrpwfqxbkdxqi.supabase.co`
+- 로그인 방식: `supabase.auth.signInWithOAuth({ provider: 'kakao' })` (PKCE)
+- 돌아올 주소: `https://byredpick-maker.github.io/kids-today/` (접속한 주소에서 자동 계산)
+
+Supabase 대시보드에서 아래가 되어 있어야 카카오 로그인 화면으로 넘어갑니다.
+
+1. **Authentication → Sign In / Providers → Kakao** 켜기, Client ID에 카카오 **REST API 키**,
+   Client Secret에 카카오 Client Secret 입력
+2. **Authentication → URL Configuration**: Site URL `https://byredpick-maker.github.io/kids-today/`,
+   Redirect URLs에 같은 주소 추가
+3. 카카오 Developers → **카카오 로그인** 활성화, Redirect URI에
+   `https://xrrnmfztrpwfqxbkdxqi.supabase.co/auth/v1/callback` 등록
+
+로그인만 연결돼 있고 Supabase 테이블(찜·내 장소 서버 저장)은 아직 없습니다.
 
 ## 로컬에서 보기
 

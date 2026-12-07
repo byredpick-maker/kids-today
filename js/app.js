@@ -609,6 +609,204 @@
     }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
   }
 
+  /* ── 로그인 (Supabase · 카카오) ── */
+  var SUPABASE_URL = 'https://xrrnmfztrpwfqxbkdxqi.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhycm5tZnp0cnB3ZnF4YmtkeHFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1OTQyMjksImV4cCI6MjExMjE3MDIyOX0.joneGpvE6uEJeQwtPsVeAG8jMTMS28nOgqlds1V_AfI';
+  /* 카카오 로그인 후 돌아올 주소 (GitHub Pages 기준 location에서 계산) */
+  var AUTH_REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
+
+  var auth = {
+    client: null,
+    session: null,
+    checked: false,
+    /* 카카오에서 돌아온 첫 로드인지 (supabase-js가 주소를 지우기 전에 기록) */
+    fromRedirect: /(?:^|[#?&])(code|access_token)=/.test(location.search + location.hash)
+  };
+
+  function authClient() {
+    if (auth.client) return auth.client;
+    var lib = window.supabase;
+    if (!lib || typeof lib.createClient !== 'function') return null;
+    try {
+      auth.client = lib.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          flowType: 'pkce'
+        }
+      });
+    } catch (e) {
+      auth.client = null;
+    }
+    return auth.client;
+  }
+
+  function userLabel(user) {
+    var md = (user && user.user_metadata) || {};
+    return md.nickname || md.name || md.preferred_username || md.user_name || md.full_name ||
+      (user && user.email ? String(user.email).split('@')[0] : '카카오 사용자');
+  }
+
+  function userPhoto(user) {
+    var md = (user && user.user_metadata) || {};
+    var src = md.avatar_url || md.picture || md.profile_image || md.thumbnail_image_url || '';
+    return /^https:\/\//.test(src) ? src : '';
+  }
+
+  function renderAccount() {
+    var box = $('#accountBox');
+    if (!box) return;
+    var s = auth.session;
+    var title = $('#accountTitle');
+    var sub = $('#accountSub');
+    var btn = $('#authBtn');
+    var label = $('#authBtnText');
+    var avatar = $('#accountAvatar');
+    var signed = !!(s && s.user);
+
+    box.classList.toggle('on', signed);
+    btn.disabled = false;
+
+    if (signed) {
+      var name = userLabel(s.user);
+      var photo = userPhoto(s.user);
+      title.textContent = name;
+      sub.textContent = '카카오로 로그인됐어요.';
+      label.textContent = '로그아웃';
+      btn.classList.add('ghost');
+      btn.setAttribute('aria-label', name + ' 로그아웃');
+      if (photo) {
+        avatar.innerHTML = '';
+        var img = document.createElement('img');
+        img.src = photo;
+        img.alt = '';
+        img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', function () {
+          if (img.parentNode === avatar) avatar.innerHTML = '<span class="friend purple"></span>';
+        });
+        avatar.appendChild(img);
+      } else if (!avatar.querySelector('img')) {
+        avatar.innerHTML = '<span class="friend purple"></span>';
+      }
+    } else {
+      title.textContent = '카카오로 로그인';
+      sub.textContent = '카카오 계정으로 간편하게 로그인해요.';
+      label.textContent = '로그인';
+      btn.classList.remove('ghost');
+      btn.setAttribute('aria-label', '카카오로 로그인');
+      if (!avatar.querySelector('.friend')) avatar.innerHTML = '<span class="friend purple"></span>';
+    }
+  }
+
+  /* 카카오 provider가 Supabase에서 켜져 있는지 (설정 전이면 오류 페이지 대신 안내) */
+  function providerReady() {
+    return fetch(SUPABASE_URL + '/auth/v1/settings?apikey=' + encodeURIComponent(SUPABASE_ANON_KEY) + '&t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (cfg) {
+        return !(cfg && cfg.external && cfg.external.kakao === false);
+      })
+      .catch(function () { return true; });
+  }
+
+  function startOAuth(client, btn) {
+    var pending = client.auth.signInWithOAuth({
+      provider: 'kakao',
+      options: { redirectTo: AUTH_REDIRECT }
+    });
+    if (pending && typeof pending.then === 'function') {
+      pending.then(function (res) {
+        if (res && res.error) {
+          if (btn) btn.disabled = false;
+          toast('로그인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+        }
+      }).catch(function () {
+        if (btn) btn.disabled = false;
+        toast('로그인을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+      });
+    }
+  }
+
+  function signIn() {
+    var client = authClient();
+    var btn = $('#authBtn');
+    if (!client) {
+      toast('지금은 로그인을 열 수 없어요. 잠시 뒤 다시 눌러 주세요.');
+      return;
+    }
+    if (btn) btn.disabled = true;
+    providerReady().then(function (ready) {
+      if (ready === false) {
+        if (btn) btn.disabled = false;
+        toast('지금은 카카오 로그인을 준비 중이에요. 조금 뒤 다시 눌러 주세요.');
+        return;
+      }
+      startOAuth(client, btn);
+    });
+  }
+
+  function signOut() {
+    var client = authClient();
+    var btn = $('#authBtn');
+    if (!client) {
+      auth.session = null;
+      renderAccount();
+      return;
+    }
+    if (btn) btn.disabled = true;
+    var pending = client.auth.signOut();
+    if (pending && typeof pending.then === 'function') {
+      pending.then(function (res) {
+        if (res && res.error) {
+          auth.session = null;
+          renderAccount();
+          toast('로그아웃했어요');
+        }
+      }).catch(function () {
+        auth.session = null;
+        renderAccount();
+        toast('로그아웃했어요');
+      }).then(function () {
+        if (btn) btn.disabled = false;
+      });
+    } else {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function initAuth() {
+    var client = authClient();
+    if (!client) {
+      auth.checked = true;
+      renderAccount();
+      return;
+    }
+    client.auth.getSession().then(function (res) {
+      auth.session = (res && res.data) ? res.data.session : null;
+      auth.checked = true;
+      renderAccount();
+      if (auth.session && auth.fromRedirect) {
+        auth.fromRedirect = false;
+        toast('카카오로 로그인했어요');
+      }
+    }).catch(function () {
+      auth.checked = true;
+      renderAccount();
+    });
+
+    client.auth.onAuthStateChange(function (event, session) {
+      var wasSigned = !!auth.session;
+      auth.session = session || null;
+      auth.checked = true;
+      renderAccount();
+      if (event === 'SIGNED_IN' && !wasSigned && auth.fromRedirect) {
+        auth.fromRedirect = false;
+        toast('카카오로 로그인했어요');
+      }
+      if (event === 'SIGNED_OUT' && wasSigned) toast('로그아웃했어요');
+    });
+  }
+
   /* ── 이벤트 ── */
   function bind() {
     document.addEventListener('click', function (e) {
@@ -752,6 +950,11 @@
 
     $('#savePlace').addEventListener('click', saveNewPlace);
 
+    $('#authBtn').addEventListener('click', function () {
+      if (auth.session) signOut();
+      else signIn();
+    });
+
     $('#exportBtn').addEventListener('click', exportJSON);
     $('#importBtn').addEventListener('click', function () { $('#importInput').click(); });
     $('#importInput').addEventListener('change', function () {
@@ -779,10 +982,12 @@
   syncFilters();
   renderExplore();
   updateBadges();
+  initAuth();
 
   // 테스트/디버그용 (읽기 전용)
   window.__kidsToday = {
     state: state,
+    auth: auth,
     render: function () { renderExplore(); renderSaved(); renderMine(); updateBadges(); }
   };
 })();
