@@ -712,7 +712,14 @@
   function startOAuth(client, btn) {
     var pending = client.auth.signInWithOAuth({
       provider: 'kakao',
-      options: { redirectTo: AUTH_REDIRECT }
+      options: {
+        redirectTo: AUTH_REDIRECT,
+        /* Supabase GoTrue는 카카오 인가 요청에 account_email profile_image profile_nickname을
+           기본으로 붙이고 scopes 옵션은 그 뒤에 덧붙이기만 한다. 카카오 디벨로퍼스 동의항목에
+           설정되지 않은 항목이 섞이면 KOE205(invalid_scope)가 나므로, scope 파라미터를
+           동의항목과 같은 값(profile_nickname)으로 넘겨 기본 scope를 덮어쓴다. */
+        queryParams: { scope: 'profile_nickname' }
+      }
     });
     if (pending && typeof pending.then === 'function') {
       pending.then(function (res) {
