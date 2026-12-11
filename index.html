@@ -76,7 +76,7 @@
     <!-- 저장 -->
     <section class="view hidden" id="view-saved">
       <header class="page-head">
-        <span class="page-friend" aria-hidden="true"></span>
+        <span class="page-friend" aria-hidden="true"><span class="friend yellow"></span></span>
         <h1>저장한 장소</h1>
         <p>다음에 가고 싶은 곳을 모았어요.</p>
       </header>
@@ -90,10 +90,11 @@
     <!-- 내 장소 -->
     <section class="view hidden" id="view-mine">
       <header class="page-head">
-        <span class="page-friend" aria-hidden="true"></span>
+        <span class="page-friend" id="mineFriend" aria-hidden="true"><span class="friend purple"></span></span>
         <h1>내 장소</h1>
         <p>인스타에서 본 곳, 친구가 알려준 곳.</p>
-        <div class="mine-tools">
+        <!-- 관리자 전용: 내보내기·불러오기는 화면에서 숨김 (하효 님 백업용, 기능은 그대로 살아 있음) -->
+        <div class="mine-tools" hidden>
           <button type="button" class="mini-btn" id="exportBtn">내보내기</button>
           <button type="button" class="mini-btn" id="importBtn">불러오기</button>
         </div>
@@ -109,12 +110,16 @@
           <span id="authBtnText">로그인</span>
         </button>
       </div>
+      <div class="cone-note">
+        <span class="cone-tag">솔방울</span>
+        <p>솔방울은 차후 기능이 생기면 쓸 수 있어요. 의견을 남기거나 사진을 보태 주면 하나씩 모이는 재미를 준비하고 있어요.</p>
+      </div>
       <div class="list-heading">
         <h2>내가 담은 곳</h2>
         <span id="mineCount">–</span>
       </div>
       <div class="cards" id="mineList"></div>
-      <p class="data-note">이 브라우저에만 저장돼요. 기기를 바꾸기 전에는 ‘내보내기’로 백업해 주세요.</p>
+      <p class="data-note">이 브라우저에만 저장돼요. 인터넷 기록이나 저장 공간을 지우면 함께 사라질 수 있어요.</p>
     </section>
 
   </main>
@@ -305,6 +310,18 @@
     </button>
     <h2 id="detailTitle">장소 정보</h2>
     <div id="detailBody" class="detail-body"></div>
+    <section class="feedback" id="detailFeedback">
+      <h3>의견 남기기</h3>
+      <p class="feedback-lead">다녀와 보니 달라진 점이 있나요? 아이와 가기 전에 꼭 확인하는 정보를 알려주시면 확인해서 바로 고쳐 둘게요.</p>
+      <ul class="feedback-list">
+        <li>영업시간이나 쉬는 날이 달라졌어요</li>
+        <li>요금·할인 정보가 달라졌어요</li>
+        <li>주차·수유실·유모차 정보를 보태고 싶어요</li>
+        <li>이곳 사진을 올려 주고 싶어요</li>
+      </ul>
+      <p class="feedback-note">의견을 모으는 기능은 지금 준비 중이에요. 열리면 이 화면에서 위에 있는 항목을 고르고 달라진 내용만 적어 주시면 돼요. 남겨 주신 의견은 하나씩 확인해서 반영할게요.</p>
+      <button type="button" class="feedback-btn" disabled>의견 남기기 · 준비 중</button>
+    </section>
     <div class="sheet-actions">
       <a class="secondary" id="detailKakao" href="#" target="_blank" rel="noopener">카카오맵 길찾기</a>
       <a class="secondary" id="detailNaver" href="#" target="_blank" rel="noopener">네이버지도</a>

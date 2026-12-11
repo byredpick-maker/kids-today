@@ -195,9 +195,11 @@ main{min-height:100dvh;padding:0 16px 130px}
 }
 
 /* ── 카드 그리드 ── */
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px;align-items:start}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 8px;align-items:stretch}
 .place-card{
   position:relative;
+  display:flex;
+  flex-direction:column;
   border-radius:16px;
   overflow:hidden;
   background:#fff;
@@ -210,7 +212,9 @@ main{min-height:100dvh;padding:0 16px 130px}
   100%{box-shadow:0 2px 8px rgba(90,78,58,.06)}
 }
 .place-open{
-  display:block;
+  display:flex;
+  flex-direction:column;
+  flex:1;
   width:100%;
   padding:0;
   text-align:left;
@@ -220,6 +224,7 @@ main{min-height:100dvh;padding:0 16px 130px}
   position:relative;
   z-index:2;
   display:block;
+  flex:0 0 auto;
   width:100%;
   aspect-ratio:1.2;
   background:#eaf4f0;
@@ -235,22 +240,15 @@ main{min-height:100dvh;padding:0 16px 130px}
 .card-copy{
   position:relative;
   z-index:1;
-  display:block;
+  display:flex;
+  flex-direction:column;
+  flex:1;
   min-height:88px;
   padding:18px 10px 20px 20px;
   background:var(--cream-body);
 }
 .place-card:nth-child(4n+2) .card-copy,
 .place-card:nth-child(4n+3) .card-copy{background:var(--sky-body)}
-.card-tab{
-  position:absolute;
-  left:5px;
-  top:-6px;
-  width:9px;
-  height:44px;
-  border-radius:6px;
-  background:#569664;
-}
 .card-title{
   display:flex;
   align-items:center;
@@ -271,14 +269,18 @@ main{min-height:100dvh;padding:0 16px 130px}
 }
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .tags span{
-  padding:2px 7px;
+  max-width:100%;
+  padding:3px 9px;
   border-radius:999px;
   background:#e3f2dc;
   color:#4e7b53;
-  font-size:10px;
+  font-size:10.5px;
   font-weight:700;
-  line-height:1.5;
+  line-height:1.45;
   letter-spacing:-.02em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
 }
 .photo-note{
   position:absolute;
@@ -289,15 +291,27 @@ main{min-height:100dvh;padding:0 16px 130px}
   letter-spacing:-.02em;
 }
 
-/* 빼꼼 친구 */
-.peek{position:absolute;z-index:3;pointer-events:none}
-.peek .friend{position:absolute;left:0;top:0;transform-origin:0 0}
-.peek.p0{left:-6px;bottom:-12px;width:52px;height:31px}
-.peek.p0 .friend{transform:scale(.4)}
-.peek.p1{right:-7px;bottom:24px;width:31px;height:20px}
-.peek.p1 .friend{transform:scale(.5)}
-.peek.p2{left:50%;bottom:-6px;width:36px;height:17px;margin-left:-18px}
-.peek.p2 .friend{transform:scale(.42)}
+/* 빼꼼 친구 — 카드마다 8자리 순환
+   1 빨강 왼아래 모서리 / 2 보라 오른쪽 60% / 3 노랑 위 가장자리 / 4 초록 왼쪽 35%
+   5 빨강 오른아래 / 6 보라 왼위 / 7 노랑 오른위 / 8 초록 아래 살짝 오른쪽
+   걸친 쪽은 카드 모서리에서만 잘리고, 카드 밖으로는 넘치지 않는다. */
+.peek{position:absolute;z-index:3;pointer-events:none;width:0;height:0}
+.peek>.friend{position:absolute;left:0;top:0;transform-origin:0 0}
+.peek>.friend.red{transform:scale(.4)}
+.peek>.friend.purple{transform:scale(.52)}
+.peek>.friend.yellow{transform:scale(.44)}
+.peek>.friend.green{transform:scale(.56)}
+.peek.from-r>.friend{left:auto;right:0;transform-origin:100% 0}
+.peek.from-b>.friend{top:auto;bottom:0;transform-origin:0 100%}
+.peek.from-r.from-b>.friend{transform-origin:100% 100%}
+.peek.p1{left:-6px;bottom:-9px}
+.peek.p2{right:-7px;top:60%}
+.peek.p3{left:22%;top:0}
+.peek.p4{left:-7px;top:35%}
+.peek.p5{right:-8px;bottom:-11px}
+.peek.p6{left:-6px;top:0}
+.peek.p7{right:52px;top:0}
+.peek.p8{left:60%;bottom:-11px}
 
 /* 찜 하트 */
 .heart{
@@ -365,16 +379,40 @@ main{min-height:100dvh;padding:0 16px 130px}
   color:var(--accent);
 }
 .page-head p{margin:4px 0 0;color:#7d776b;font-size:13px}
-.page-friend{
-  position:absolute;
-  right:6px;bottom:8px;
-  width:62px;height:39px;
-  background-image:url(../assets/friends.png);
-  background-repeat:no-repeat;
-  background-position:-86px -35px;
-  background-size:157px 157px;
-}
+/* 페이지 머리 캐릭터 — 페이지마다 색을 고정 배정 (MY는 사람별 랜덤, JS가 색을 넣는다) */
+.page-friend{position:absolute;right:8px;bottom:6px;width:0;height:0;z-index:1}
+.page-friend>.friend{position:absolute;right:0;bottom:0;transform-origin:100% 100%}
+.page-friend>.friend.red{transform:scale(.43)}
+.page-friend>.friend.purple{transform:scale(.9)}
+.page-friend>.friend.yellow{transform:scale(.66)}
+.page-friend>.friend.green{transform:scale(.93)}
+/* 내 장소: 아래 베이지 상자 선에 캐릭터가 걸치도록 잘림 허용 */
+#view-mine .page-friend{bottom:-3px}
+#view-mine .account-box{margin-top:0}
 .mine-tools{display:flex;gap:6px;margin-top:12px}
+
+/* ── 솔방울 안내 ── */
+.cone-note{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  margin:0 0 16px;
+  padding:13px 14px;
+  border-radius:16px;
+  background:#fdf7e7;
+  box-shadow:0 2px 8px rgba(90,78,58,.05);
+}
+.cone-tag{
+  flex:0 0 auto;
+  padding:3px 9px;
+  border-radius:999px;
+  background:#f6e2b8;
+  color:#8a6a2c;
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:-.02em;
+}
+.cone-note p{margin:0;color:#7a6a4d;font-size:11.5px;line-height:1.65;letter-spacing:-.01em}
 
 /* ── 하단 탭바 ── */
 .bottom-nav{
@@ -393,15 +431,16 @@ main{min-height:100dvh;padding:0 16px 130px}
   border-radius:0;
   isolation:isolate;
 }
+/* 파도: 플러스 버튼을 가운데 두고 양옆에서 산처럼 솟아 감싸는 곡선 */
 .bottom-nav::before{
   content:"";
   position:absolute;
   left:0;right:0;
-  top:-17px;
-  height:19px;
+  bottom:100%;
+  height:22px;
   z-index:-1;
-  background:var(--sky);
-  clip-path:polygon(0% 80%,5% 47%,10% 30%,15% 33%,20% 47%,25% 58%,30% 50%,35% 33%,40% 31%,45% 48%,50% 58%,55% 52%,60% 33%,65% 30%,70% 45%,75% 58%,80% 51%,85% 33%,90% 30%,95% 48%,100% 80%,100% 100%,0% 100%);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 22' preserveAspectRatio='none'%3E%3Cpath fill='%23c2eafa' d='M0 22V7C3 7 5 3 9 3 15 3 27 19 40 19 50 19 54 0 62.5 0 71 0 75 18 84 18 92 18 96 6 100 6V22Z'/%3E%3C/svg%3E") no-repeat;
+  background-size:100% 100%;
 }
 .bottom-nav button{
   display:flex;
@@ -527,20 +566,103 @@ input:focus{outline:none;border-color:#9ec1ea;box-shadow:0 0 0 3px #78a0e624}
 .photo-actions{display:flex;gap:6px;margin-top:8px}
 
 /* ── 상세 ── */
+#detailSheet .sheet{padding-left:20px;padding-right:20px}
+#detailSheet .sheet h2{
+  font-family:Gaegu,"Noto Sans KR",sans-serif;
+  font-weight:700;
+  font-size:25px;
+  letter-spacing:-1px;
+  color:var(--accent);
+  margin:6px 40px 10px 0;
+}
 .detail-body{padding-top:2px}
-.detail-photo{width:calc(100% + 50px);margin:-2px -25px 16px;max-height:250px;object-fit:cover}
-.detail-name{font-size:23px;font-weight:800;letter-spacing:-.8px;line-height:1.35}
-.detail-sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
-.detail-chip{padding:3px 9px;border-radius:999px;background:#e3f2dc;color:#4e7b53;font-size:11px;font-weight:700}
-.detail-list{margin-top:16px;border-top:2px solid #c7e8f5;border-bottom:1px solid var(--line)}
-.detail-list div{display:flex;gap:14px;padding:14px 2px;font-size:14px;line-height:1.6;border-bottom:1px solid var(--line)}
-.detail-list div:last-child{border-bottom:0}
-.detail-list dt{flex:0 0 40px;color:#918877;font-size:12px;padding-top:2px}
-.detail-list dd{flex:1;min-width:0;margin:0}
-.detail-tip{margin-top:16px;padding:16px 15px;border-radius:13px;background:#fff9e9;color:#5c4a2e;font-size:13px;line-height:1.7}
-.detail-tip b{display:block;margin-bottom:4px;color:#a98a55;font-size:10px;letter-spacing:.02em}
-.detail-source{margin-top:12px;color:var(--muted);font-size:11px;line-height:1.7}
+.detail-photo{
+  width:100%;
+  max-height:250px;
+  object-fit:cover;
+  border-radius:18px;
+  margin:0 0 15px;
+  box-shadow:0 2px 10px rgba(90,78,58,.10);
+}
+.detail-name{
+  font-family:Gaegu,"Noto Sans KR",sans-serif;
+  font-weight:700;
+  font-size:27px;
+  letter-spacing:-1px;
+  line-height:1.25;
+  color:#26241f;
+}
+.detail-sub{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.detail-chip{padding:4px 10px;border-radius:999px;background:#e7f4e2;color:#4e7b53;font-size:11px;font-weight:700;letter-spacing:-.02em}
+.detail-chip.dist{background:#eaf4ff;color:#2457b0}
+.detail-list{display:grid;gap:7px;margin:16px 0 0}
+.detail-list div{
+  padding:10px 13px 11px;
+  border-radius:14px;
+  background:#fffdf5;
+  border:1px solid #f3ede0;
+  font-size:13.5px;
+  line-height:1.6;
+}
+.detail-list dt{color:#a2977f;font-size:10.5px;font-weight:700;letter-spacing:.01em}
+.detail-list dd{margin:1px 0 0;color:#3b3730;letter-spacing:-.01em}
+.detail-tip{margin-top:14px;padding:14px 15px;border-radius:14px;background:#fff6e2;color:#5c4a2e;font-size:12.5px;line-height:1.7;border:1px solid #f6e9cd}
+.detail-tip b{display:block;margin-bottom:4px;color:#b08f52;font-size:10.5px;letter-spacing:.02em}
+.detail-source{margin-top:12px;color:#a9a499;font-size:10.5px;line-height:1.7;letter-spacing:-.01em}
 .detail-foot .secondary{background:#eef8ef;border-color:#ddeddd;color:#1d7a43}
+
+/* 상세 · 의견 남기기 (지금은 UI만, 전송 기능 없음) */
+.feedback{
+  margin-top:16px;
+  padding:16px 15px 15px;
+  border-radius:18px;
+  background:var(--cream-body);
+  box-shadow:0 2px 8px rgba(90,78,58,.06);
+}
+.feedback h3{
+  font-family:Gaegu,"Noto Sans KR",sans-serif;
+  font-weight:700;
+  font-size:21px;
+  letter-spacing:-.8px;
+  color:#3b352c;
+}
+.feedback-lead{margin:6px 0 0;color:#6f6858;font-size:12px;line-height:1.72;letter-spacing:-.01em}
+.feedback-list{display:grid;gap:5px;margin:11px 0 0;padding:0;list-style:none}
+.feedback-list li{
+  position:relative;
+  padding:7px 11px 7px 25px;
+  border-radius:10px;
+  background:#fff;
+  color:#5b5449;
+  font-size:11.5px;
+  line-height:1.5;
+  letter-spacing:-.01em;
+}
+.feedback-list li::before{
+  content:"";
+  position:absolute;
+  left:11px;top:50%;
+  width:5px;height:5px;
+  margin-top:-2.5px;
+  border-radius:50%;
+  background:#8fc48a;
+}
+.feedback-note{margin:10px 0 0;color:#8b8478;font-size:10.5px;line-height:1.7;letter-spacing:-.01em}
+.feedback-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:44px;
+  margin-top:11px;
+  border-radius:12px;
+  background:#efe9da;
+  color:#9a9182;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:-.02em;
+}
+.feedback-btn[disabled]{cursor:default;opacity:1}
 
 /* 내 장소 카드 */
 .mine-card .card-copy{min-height:110px}
@@ -606,27 +728,29 @@ input:focus{outline:none;border-color:#9ec1ea;box-shadow:0 0 0 3px #78a0e624}
 .account-box{
   display:flex;
   align-items:center;
-  gap:10px;
-  margin:2px 0 16px;
+  gap:9px;
+  margin:2px 0 14px;
   padding:11px 12px;
   border-radius:16px;
   background:var(--cream-body);
   box-shadow:0 2px 8px rgba(90,78,58,.06);
 }
+/* 이름 옆 캐릭터: 잘리지 않고 한 마리 전체가 보이게 */
 .account-avatar{
   position:relative;
-  flex:0 0 44px;
-  width:44px;height:44px;
-  border-radius:50%;
-  background:#fff6d9;
-  overflow:hidden;
+  flex:0 0 52px;
+  width:52px;height:28px;
+  overflow:visible;
 }
 .account-avatar .friend{
   position:absolute;
   left:50%;top:50%;
-  transform:translate(-50%,-50%) scale(.55);
+  transform-origin:center;
 }
-.account-avatar img{width:100%;height:100%;object-fit:cover}
+.account-avatar .friend.red{transform:translate(-50%,-50%) scale(.368)}
+.account-avatar .friend.purple{transform:translate(-50%,-50%) scale(.718)}
+.account-avatar .friend.yellow{transform:translate(-50%,-50%) scale(.612)}
+.account-avatar .friend.green{transform:translate(-50%,-50%) scale(.7)}
 .account-copy{flex:1;min-width:0;display:block}
 .account-copy strong{
   display:block;

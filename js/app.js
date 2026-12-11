@@ -13,8 +13,22 @@
   var CHEV =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 
-  /* friends-transparent.png 스프라이트의 친구들 */
-  var PEEKS = ['red', 'purple', 'yellow'];
+  /* friends-transparent.png 스프라이트의 친구들 — 카드 8자리 순환 */
+  var PEEKS = [
+    { cls: 'p1', color: 'red' },      /* 1 빨강 왼아래 모서리 */
+    { cls: 'p2', color: 'purple' },   /* 2 보라 오른쪽 60% */
+    { cls: 'p3', color: 'yellow' },   /* 3 노랑 위 가장자리 */
+    { cls: 'p4', color: 'green' },    /* 4 초록 왼쪽 35% */
+    { cls: 'p5', color: 'red' },      /* 5 빨강 오른아래 */
+    { cls: 'p6', color: 'purple' },   /* 6 보라 왼위 */
+    { cls: 'p7', color: 'yellow' },   /* 7 노랑 오른위 */
+    { cls: 'p8', color: 'green' }     /* 8 초록 아래 살짝 오른쪽 */
+  ];
+
+  /* 사람별 캐릭터 한 마리 (헤더·이름 옆에 같은 친구가 나온다) */
+  var FRIEND_COLORS = ['red', 'purple', 'yellow', 'green'];
+  var FRIEND_KEY = 'kidsToday.friend.v1';
+  var friendPicked = null;
 
   var state = {
     view: 'explore',
@@ -150,9 +164,21 @@
 
   /* ── 카드 ── */
   function peekChar(i) {
-    if (i % 4 === 3) return '';
-    var at = i % 3;
-    return '<span class="peek p' + at + '" aria-hidden="true"><span class="friend ' + PEEKS[at] + '"></span></span>';
+    var at = PEEKS[((i % 8) + 8) % 8];
+    var from = '';
+    if (at.cls === 'p2' || at.cls === 'p5' || at.cls === 'p7') from += ' from-r';
+    if (at.cls === 'p1' || at.cls === 'p5' || at.cls === 'p8') from += ' from-b';
+    return '<span class="peek ' + at.cls + from + '" aria-hidden="true"><span class="friend ' + at.color + '"></span></span>';
+  }
+
+  /* 카드 태그는 2개 고정 — 모자라면 공간·비용으로 채운다 */
+  function cardTags(p) {
+    var list = (p.tags || []).slice(0, 2);
+    var fill = [p.kind === 'indoor' ? '실내' : '야외', p.fee === 'free' ? '무료' : '유료'];
+    fill.forEach(function (t) {
+      if (list.length < 2 && list.indexOf(t) === -1) list.push(t);
+    });
+    return list;
   }
 
   function hashTags(tags, limit) {
@@ -163,7 +189,7 @@
 
   function seedCard(p, i) {
     var fav = state.favorites.has(p.id);
-    var tags = hashTags(p.tags, 2);
+    var tags = hashTags(cardTags(p), 2);
     var photo = p.photo
       ? '<img class="card-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)" loading="lazy">'
       : '';
@@ -171,7 +197,6 @@
       '<button type="button" class="place-open" data-detail="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 자세히 보기">' +
         '<span class="photo-wrap">' + photo + peekChar(i) + '</span>' +
         '<span class="card-copy">' +
-          '<span class="card-tab" aria-hidden="true"></span>' +
           '<span class="card-title">' + esc(p.name) + CHEV + '</span>' +
           (p.region ? '<span class="card-region">' + esc(p.region) + '</span>' : '') +
           (tags ? '<span class="tags">' + tags + '</span>' : '') +
@@ -192,7 +217,6 @@
     return '<article class="place-card mine-card" data-card="' + esc(p.id) + '">' +
       photo +
       '<span class="card-copy">' +
-        '<span class="card-tab" aria-hidden="true"></span>' +
         '<span class="card-title">' + esc(p.name) + '</span>' +
         (p.region ? '<span class="card-region">' + esc(p.region) + '</span>' : '') +
         (p.memo ? '<span class="card-region memo-line">' + esc(p.memo) + '</span>' : '') +
@@ -654,6 +678,44 @@
     return /^https:\/\//.test(src) ? src : '';
   }
 
+  /* ── 사람별 캐릭터 ──
+     로그인한 사람(카카오 id)마다 한 마리를 localStorage에 정해 두고,
+     MY 헤더와 이름 옆에 같은 친구를 보여준다. */
+  function personScope() {
+    var u = auth.session && auth.session.user;
+    return (u && u.id) ? 'u:' + u.id : 'guest';
+  }
+
+  function friendMap() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(FRIEND_KEY) || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function personColor() {
+    var scope = personScope();
+    if (friendPicked && friendPicked.scope === scope) return friendPicked.color;
+    var map = friendMap();
+    if (FRIEND_COLORS.indexOf(map[scope]) === -1) {
+      map[scope] = FRIEND_COLORS[Math.floor(Math.random() * FRIEND_COLORS.length)];
+      try { localStorage.setItem(FRIEND_KEY, JSON.stringify(map)); } catch (e) { /* 저장 불가 시 이번 화면만 */ }
+    }
+    friendPicked = { scope: scope, color: map[scope] };
+    return map[scope];
+  }
+
+  function paintPersonFriend() {
+    var color = personColor();
+    var mark = '<span class="friend ' + color + '"></span>';
+    var head = $('#mineFriend');
+    if (head) head.innerHTML = mark;
+    var avatar = $('#accountAvatar');
+    if (avatar) avatar.innerHTML = mark;
+  }
+
   function renderAccount() {
     var box = $('#accountBox');
     if (!box) return;
@@ -662,40 +724,27 @@
     var sub = $('#accountSub');
     var btn = $('#authBtn');
     var label = $('#authBtnText');
-    var avatar = $('#accountAvatar');
     var signed = !!(s && s.user);
 
     box.classList.toggle('on', signed);
     btn.disabled = false;
 
+    /* 이름 옆 캐릭터와 MY 헤더 캐릭터는 같은 한 마리 (사람별 랜덤) */
+    paintPersonFriend();
+
     if (signed) {
       var name = userLabel(s.user);
-      var photo = userPhoto(s.user);
       title.textContent = name;
       sub.textContent = '카카오로 로그인됐어요.';
       label.textContent = '로그아웃';
       btn.classList.add('ghost');
       btn.setAttribute('aria-label', name + ' 로그아웃');
-      if (photo) {
-        avatar.innerHTML = '';
-        var img = document.createElement('img');
-        img.src = photo;
-        img.alt = '';
-        img.referrerPolicy = 'no-referrer';
-        img.addEventListener('error', function () {
-          if (img.parentNode === avatar) avatar.innerHTML = '<span class="friend purple"></span>';
-        });
-        avatar.appendChild(img);
-      } else if (!avatar.querySelector('img')) {
-        avatar.innerHTML = '<span class="friend purple"></span>';
-      }
     } else {
       title.textContent = '카카오로 로그인';
       sub.textContent = '카카오 계정으로 간편하게 로그인해요.';
       label.textContent = '로그인';
       btn.classList.remove('ghost');
       btn.setAttribute('aria-label', '카카오로 로그인');
-      if (!avatar.querySelector('.friend')) avatar.innerHTML = '<span class="friend purple"></span>';
     }
   }
 
