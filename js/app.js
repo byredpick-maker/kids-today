@@ -498,7 +498,7 @@
       return '<article class="review-card">' +
         '<span class="review-face" aria-hidden="true"><span class="friend ' + FRIEND_COLORS[(r.text || '').length % 4] + '"></span></span>' +
         '<div class="review-copy">' +
-          '<p class="review-meta">' + esc(r.age || '아이와 방문') + ' · ' + esc(r.when || '') + ' 방문</p>' +
+          '<p class="review-meta">' + (r.age ? esc(r.age) + ' · ' : '') + esc(r.when || '') + ' 방문</p>' +
           '<p class="review-text">' + esc(r.text) + '</p>' +
         '</div>' +
       '</article>';
@@ -572,6 +572,8 @@
     if (!p) return;
     detailId = id;
     $('#detailBody').innerHTML = detailHTML(p);
+    var sheetEl = $('#detailSheet .sheet');
+    if (sheetEl) sheetEl.setAttribute('aria-label', p.name + ' 정보');
     $('#detailKakao').href = kakaoTo(p);
     $('#detailNaver').href = naverSearch(p);
     openSheet('detailSheet');
