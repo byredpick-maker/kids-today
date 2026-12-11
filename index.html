@@ -70,7 +70,7 @@
 
       <div class="cards" id="exploreList"></div>
 
-      <p class="data-note">사진은 디자인 시안용 이미지예요. 영업시간·요금은 2026-12-03 공식 안내 기준이니 방문 전 한 번 더 확인해 주세요.</p>
+      <p class="data-note">사진은 디자인 시안용 이미지예요. 영업시간·요금은 2026-12-12까지 확인한 안내 기준이니 방문 전 한 번 더 확인해 주세요.</p>
     </section>
 
     <!-- 저장 -->
@@ -303,25 +303,21 @@
 <!-- 상세 시트 -->
 <div class="sheet-wrap" id="detailSheet" hidden>
   <div class="sheet-backdrop" data-close="detailSheet"></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="sheet detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
     <div class="handle" aria-hidden="true"></div>
-    <button type="button" class="icon-button close" data-close="detailSheet" aria-label="닫기">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-    </button>
-    <h2 id="detailTitle">장소 정보</h2>
+    <div class="detail-head">
+      <h2 id="detailTitle">장소 정보</h2>
+      <div class="detail-head-actions">
+        <button type="button" class="pill-btn" id="detailShare">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg>
+          <span>공유</span>
+        </button>
+        <button type="button" class="icon-button close" data-close="detailSheet" aria-label="닫기">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+    </div>
     <div id="detailBody" class="detail-body"></div>
-    <section class="feedback" id="detailFeedback">
-      <h3>의견 남기기</h3>
-      <p class="feedback-lead">다녀와 보니 달라진 점이 있나요? 아이와 가기 전에 꼭 확인하는 정보를 알려주시면 확인해서 바로 고쳐 둘게요.</p>
-      <ul class="feedback-list">
-        <li>영업시간이나 쉬는 날이 달라졌어요</li>
-        <li>요금·할인 정보가 달라졌어요</li>
-        <li>주차·수유실·유모차 정보를 보태고 싶어요</li>
-        <li>이곳 사진을 올려 주고 싶어요</li>
-      </ul>
-      <p class="feedback-note">의견을 모으는 기능은 지금 준비 중이에요. 열리면 이 화면에서 위에 있는 항목을 고르고 달라진 내용만 적어 주시면 돼요. 남겨 주신 의견은 하나씩 확인해서 반영할게요.</p>
-      <button type="button" class="feedback-btn" disabled>의견 남기기 · 준비 중</button>
-    </section>
     <div class="sheet-actions">
       <a class="secondary" id="detailKakao" href="#" target="_blank" rel="noopener">카카오맵 길찾기</a>
       <a class="secondary" id="detailNaver" href="#" target="_blank" rel="noopener">네이버지도</a>

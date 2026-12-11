@@ -36,10 +36,18 @@
     base: Object.assign({}, DEFAULT_BASE),
     filters: { kind: 'all', fee: 'all', parking: false, age: 'all', day: '' },
     favorites: new Set(),
+    visited: new Set(),
+    reviews: {},
     userPlaces: [],
     photoDraft: null,
     tags: new Set()
   };
+
+  var KIND_ICON = {
+    '공원': '🌳', '산책': '🚶', '도서관': '📚', '박물관': '🏛',
+    '카페': '☕', '식당': '🍜', '체험': '🎡', '쇼핑': '🛒', '실내': '🏠'
+  };
+  var detailId = null;
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -85,6 +93,8 @@
       var raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
       if (Array.isArray(raw.userPlaces)) state.userPlaces = raw.userPlaces.filter(function (p) { return p && p.id && p.name; });
       if (Array.isArray(raw.favorites)) state.favorites = new Set(raw.favorites);
+      if (Array.isArray(raw.visited)) state.visited = new Set(raw.visited);
+      if (raw.reviews && typeof raw.reviews === 'object') state.reviews = raw.reviews;
       if (raw.filters && typeof raw.filters === 'object') Object.assign(state.filters, raw.filters);
       if (raw.radius) state.radius = raw.radius;
       if (raw.base && raw.base.user && typeof raw.base.lat === 'number') state.base = raw.base;
@@ -96,6 +106,8 @@
       localStorage.setItem(STORE_KEY, JSON.stringify({
         userPlaces: state.userPlaces,
         favorites: Array.from(state.favorites),
+        visited: Array.from(state.visited),
+        reviews: state.reviews,
         filters: state.filters,
         radius: state.radius,
         base: state.base
@@ -192,10 +204,10 @@
     var tags = hashTags(cardTags(p), 2);
     var photo = p.photo
       ? '<img class="card-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)" loading="lazy">'
-      : '';
+      : '<span class="card-photo photo-soon tone' + (i % 4) + '"><span class="friend ' + FRIEND_COLORS[i % 4] + '"></span><b>' + esc(p.tags && p.tags[0] ? p.tags[0] : '사진') + '</b><em>사진 준비 중</em></span>';
     return '<article class="place-card" data-card="' + esc(p.id) + '">' +
       '<button type="button" class="place-open" data-detail="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 자세히 보기">' +
-        '<span class="photo-wrap">' + photo + peekChar(i) + '</span>' +
+        '<span class="photo-wrap">' + photo + (p.photo ? peekChar(i) : '') + '</span>' +
         '<span class="card-copy">' +
           '<span class="card-title">' + esc(p.name) + CHEV + '</span>' +
           (p.region ? '<span class="card-region">' + esc(p.region) + '</span>' : '') +
@@ -205,6 +217,16 @@
       '</button>' +
       '<button type="button" class="heart' + (fav ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(p.name) + ' 찜하기">' + HEART_SVG + '</button>' +
       '</article>';
+  }
+
+  /* 사진이 있는 카드끼리만 8자리 순환을 이어 간다 (사진 없는 카드는 순번을 비우지 않음) */
+  function renderCards(places) {
+    var n = 0;
+    return places.map(function (p) {
+      var idx = 0;
+      if (p.photo) { idx = n; n += 1; }
+      return seedCard(p, idx);
+    }).join('');
   }
 
   function mineCard(p, i) {
@@ -246,7 +268,7 @@
       list.innerHTML = emptyExplore(all);
       return;
     }
-    list.innerHTML = places.map(seedCard).join('');
+    list.innerHTML = renderCards(places);
   }
 
   function emptyIcon() {
@@ -295,7 +317,7 @@
         '</div>';
       return;
     }
-    list.innerHTML = mine.map(function (p) { return mineCard(p); }).join('') + seeds.map(seedCard).join('');
+    list.innerHTML = mine.map(function (p) { return mineCard(p); }).join('') + renderCards(seeds);
   }
 
   function renderMine() {
@@ -395,12 +417,13 @@
     if (wasOn) state.favorites.delete(id);
     else state.favorites.add(id);
     save();
-    if (btn) {
-      btn.classList.toggle('on', !wasOn);
-      btn.setAttribute('aria-pressed', String(!wasOn));
-      btn.classList.add('pop');
-      setTimeout(function () { btn.classList.remove('pop'); }, 320);
-    }
+    $$('[data-fav="' + id + '"]').forEach(function (b) {
+      b.classList.toggle('on', !wasOn);
+      b.setAttribute('aria-pressed', String(!wasOn));
+      b.classList.add('pop');
+      setTimeout(function () { b.classList.remove('pop'); }, 320);
+    });
+    if (btn) btn.classList.add('pop');
     updateBadges();
     if (state.view === 'saved') {
       setTimeout(function () { if (state.view === 'saved') renderSaved(); }, 180);
@@ -417,37 +440,229 @@
   }
 
   /* ── 상세 ── */
-  function openDetail(id) {
-    var p = (window.PLACES || []).filter(function (x) { return x.id === id; })[0];
-    if (!p) return;
-    var d = distOf(p);
-    var rows = [
-      ['주소', p.address],
-      ['영업', p.hours],
-      ['휴무', p.closedText],
-      ['요금', p.feeFull],
-      ['주차', p.parkingFull || p.parkingShort],
-      ['나이', p.ageText]
-    ].map(function (r) {
-      return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+  function currentPlace() {
+    return (window.PLACES || []).filter(function (x) { return x.id === detailId; })[0];
+  }
+
+  function reviewsOf(id) {
+    var list = state.reviews[id];
+    return Array.isArray(list) ? list : [];
+  }
+
+  /* 요약 칸 — 영업·휴무·요금·주차·나이를 2열로 묶는다 */
+  function summaryGrid(p) {
+    var cells = [
+      ['영업', p.hoursShort || p.hours, 'wide'],
+      ['휴무', p.closedText, ''],
+      ['요금', p.feeShort, ''],
+      ['주차', p.parkingShort, ''],
+      ['나이', p.ageText, '']
+    ];
+    return '<div class="summary">' + cells.filter(function (c) { return c[1]; }).map(function (c) {
+      return '<div class="sum' + (c[2] ? ' wide' : '') + '"><span class="sum-k">' + c[0] + '</span><span class="sum-v">' + esc(c[1]) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  /* 인스타 저장글식 3단 — 예약·꿀팁·코스 (없는 칸은 숨김) */
+  function infoBlocks(p) {
+    var out = '';
+    if (p.booking) {
+      out += '<section class="info-card book">' +
+        '<h4>예약 · 오픈</h4>' +
+        '<p class="info-strong">' + esc(p.booking.label) + '</p>' +
+        '<p class="info-line">' + esc(p.booking.detail) + '</p>' +
+        (p.hoursShort ? '<p class="info-line"><b>오픈</b> ' + esc(p.hoursShort) + '</p>' : '') +
+      '</section>';
+    }
+    if (p.tips && p.tips.length) {
+      out += '<section class="info-card tip">' +
+        '<h4>엄마빠 꿀팁</h4>' +
+        '<ul>' + p.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      '</section>';
+    }
+    if (p.course && p.course.length) {
+      out += '<section class="info-card course">' +
+        '<h4>같이 묶기 좋은 코스</h4>' +
+        '<p class="course-path"><b>' + esc(p.name) + '</b>' + p.course.map(function (c) {
+          return '<span class="cp"><i>›</i>' + (KIND_ICON[c.kind] || '📍') + ' ' + esc(c.name) +
+            (c.note ? '<em>' + esc(c.note) + '</em>' : '') + '</span>';
+        }).join('') + '</p>' +
+      '</section>';
+    }
+    return out ? '<div class="info-stack">' + out + '</div>' : '';
+  }
+
+  function reviewsHTML(p) {
+    var list = reviewsOf(p.id);
+    var cards = list.map(function (r) {
+      return '<article class="review-card">' +
+        '<span class="review-face" aria-hidden="true"><span class="friend ' + FRIEND_COLORS[(r.text || '').length % 4] + '"></span></span>' +
+        '<div class="review-copy">' +
+          '<p class="review-meta">' + esc(r.age || '아이와 방문') + ' · ' + esc(r.when || '') + ' 방문</p>' +
+          '<p class="review-text">' + esc(r.text) + '</p>' +
+        '</div>' +
+      '</article>';
     }).join('');
 
-    $('#detailBody').innerHTML =
-      (p.photo ? '<img class="detail-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)">' : '') +
+    var empty = list.length ? '' :
+      '<p class="review-empty">아직 방문 이야기가 없어요. 다녀오셨다면 첫 한 줄을 남겨 주세요.</p>' +
+      '<article class="review-card sample">' +
+        '<span class="review-face" aria-hidden="true"><span class="friend green"></span></span>' +
+        '<div class="review-copy">' +
+          '<p class="review-meta"><em class="sample-tag">예시</em> 36개월 · 2026.10 방문</p>' +
+          '<p class="review-text">주차가 넉넉하고 화장실이 가까워서 아기랑 다녀오기 편했어요.</p>' +
+        '</div>' +
+      '</article>';
+
+    return '<section class="reviews" id="detailReviews">' +
+      '<div class="block-head"><h4 class="block-title">🧸 다녀온 부모들의 이야기</h4>' +
+        '<span class="block-count">' + list.length + '개</span></div>' +
+      '<div class="review-list">' + cards + '</div>' + empty +
+      '<form class="review-form" id="reviewForm"' + (list.length && state.visited.has(p.id) ? '' : ' hidden') + '>' +
+        '<input type="text" id="rvAge" maxlength="16" placeholder="아이 나이 (예: 36개월)" autocomplete="off">' +
+        '<input type="text" id="rvText" maxlength="120" placeholder="한 줄로 남겨 주세요" autocomplete="off">' +
+        '<button type="submit">후기 남기기</button>' +
+      '</form>' +
+    '</section>';
+  }
+
+  function quickActions(p) {
+    var saved = state.favorites.has(p.id);
+    var been = state.visited.has(p.id);
+    return '<div class="quick-actions">' +
+      '<button type="button" class="qa' + (saved ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-pressed="' + saved + '">' + HEART_SVG + '<span>저장</span></button>' +
+      '<button type="button" class="qa visited' + (been ? ' on' : '') + '" data-visited="' + esc(p.id) + '" aria-pressed="' + been + '"><b>✓</b><span>다녀왔어요</span></button>' +
+    '</div>';
+  }
+
+  function detailHTML(p) {
+    var d = distOf(p);
+    var quotes = (p.notes && p.notes.length ? p.notes : (p.tip ? [p.tip] : [])).map(function (t) {
+      return '<p class="quote">' + esc(t) + '</p>';
+    }).join('');
+
+    return (p.photo
+        ? '<img class="detail-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)">'
+        : '<div class="detail-photo photo-soon"><span class="friend purple"></span><b>사진 준비 중</b><em>캡처를 올리면 이 자리에 사진이 들어가요</em></div>') +
       '<h3 class="detail-name">' + esc(p.name) + '</h3>' +
       '<div class="detail-sub">' +
         '<span class="detail-chip dist">' + fmtDist(d) + '</span>' +
         '<span class="detail-chip">' + (p.kind === 'indoor' ? '실내' : '야외') + '</span>' +
         (p.fee === 'free' ? '<span class="detail-chip">무료</span>' : '') +
-        (!isOpenToday(p) ? '<span class="detail-chip">오늘 휴무</span>' : '') +
+        (!isOpenToday(p) ? '<span class="detail-chip warn">오늘 휴무</span>' : '') +
       '</div>' +
-      '<dl class="detail-list">' + rows + '</dl>' +
-      '<div class="detail-tip"><b>한 줄 팁</b>' + esc(p.tip) + '</div>' +
-      '<p class="detail-source">출처 · ' + esc(p.sourceName) + ' (2026-12-03 확인). 사진은 디자인 시안용 이미지예요. 방문 전 영업시간을 한 번 더 확인해 주세요.</p>';
+      summaryGrid(p) +
+      infoBlocks(p) +
+      (quotes ? '<h4 class="block-title">🖊 이용정보</h4><div class="quotes">' + quotes + '</div>' : '') +
+      quickActions(p) +
+      reviewsHTML(p) +
+      '<div class="detail-foot">' +
+        '<p class="detail-source">출처 · ' + esc(p.sourceName) + ' (' + esc(p.sourceChecked || '2026-12-03') + ' 확인). 사진은 디자인 시안용 이미지예요. 방문 전 영업시간을 한 번 더 확인해 주세요.</p>' +
+        '<button type="button" class="fix-link" id="fixBtn">정보가 달라요</button>' +
+      '</div>' +
+      '<form class="fix-form" id="fixForm" hidden>' +
+        '<label for="fixText">어떤 점이 달라졌나요?</label>' +
+        '<textarea id="fixText" rows="3" maxlength="300" placeholder="예) 주말은 17시에 닫아요 · 주차비가 올랐어요"></textarea>' +
+        '<button type="submit">알려주기</button>' +
+      '</form>';
+  }
 
+  function openDetail(id) {
+    var p = (window.PLACES || []).filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    detailId = id;
+    $('#detailBody').innerHTML = detailHTML(p);
     $('#detailKakao').href = kakaoTo(p);
     $('#detailNaver').href = naverSearch(p);
     openSheet('detailSheet');
+  }
+
+  function repaintDetail() {
+    var p = currentPlace();
+    if (!p) return;
+    var sheet = $('#detailSheet .sheet');
+    var keep = sheet ? sheet.scrollTop : 0;
+    $('#detailBody').innerHTML = detailHTML(p);
+    if (sheet) sheet.scrollTop = keep;
+  }
+
+  function sharePlace(p) {
+    var text = p.name + ' · ' + (p.region || '') + '\n' + location.origin + location.pathname;
+    if (navigator.share) {
+      navigator.share({ title: p.name, text: text }).catch(function () { /* 사용자가 닫음 */ });
+      return;
+    }
+    copyText(text, '주소를 복사했어요. 붙여넣어 보내 주세요.');
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }).catch(function () { fallbackCopy(text, okMsg); });
+      return;
+    }
+    fallbackCopy(text, okMsg);
+  }
+
+  function fallbackCopy(text, okMsg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast(okMsg); } catch (e) { toast('복사하지 못했어요'); }
+    ta.remove();
+  }
+
+  function toggleVisited(id) {
+    if (state.visited.has(id)) state.visited.delete(id);
+    else state.visited.add(id);
+    save();
+    repaintDetail();
+    var form = $('#reviewForm');
+    if (state.visited.has(id)) {
+      toast('다녀온 곳으로 기록했어요');
+      if (form) { form.hidden = false; var input = $('#rvAge'); if (input) input.focus(); }
+    }
+  }
+
+  function submitReview(e) {
+    e.preventDefault();
+    var p = currentPlace();
+    if (!p) return;
+    var text = ($('#rvText').value || '').trim();
+    if (!text) { toast('한 줄 후기를 적어 주세요'); $('#rvText').focus(); return; }
+    var now = new Date();
+    var when = now.getFullYear() + '.' + String(now.getMonth() + 1).padStart(2, '0');
+    var list = reviewsOf(p.id).slice();
+    list.unshift({ age: ($('#rvAge').value || '').trim(), when: when, text: text });
+    state.reviews[p.id] = list.slice(0, 20);
+    state.visited.add(p.id);
+    save();
+    repaintDetail();
+    toast('후기를 남겼어요');
+  }
+
+  function submitFix(e) {
+    e.preventDefault();
+    var p = currentPlace();
+    if (!p) return;
+    var text = ($('#fixText').value || '').trim();
+    if (!text) { toast('달라진 점을 적어 주세요'); $('#fixText').focus(); return; }
+    var msg = '[' + p.name + '] 정보가 달라요\n' + text;
+    try {
+      var saved = JSON.parse(localStorage.getItem('kidsToday.fixes') || '[]');
+      saved.push({ id: p.id, name: p.name, text: text, at: new Date().toISOString() });
+      localStorage.setItem('kidsToday.fixes', JSON.stringify(saved.slice(-30)));
+    } catch (err) { /* 기록 저장 실패는 무시 */ }
+    if (navigator.share) {
+      navigator.share({ title: '정보 정정 · ' + p.name, text: msg })
+        .then(function () { toast('알려주셔서 고마워요. 확인해서 반영할게요.'); })
+        .catch(function () { copyText(msg, '이 내용을 복사했어요. 메일이나 카톡으로 보내 주세요.'); });
+    } else {
+      copyText(msg, '이 내용을 복사했어요. 메일이나 카톡으로 보내 주세요.');
+    }
   }
 
   /* ── 내 장소 추가 ── */
@@ -888,6 +1103,16 @@
       var detailBtn = t.closest('[data-detail]');
       if (detailBtn) { openDetail(detailBtn.getAttribute('data-detail')); return; }
 
+      var visitedBtn = t.closest('[data-visited]');
+      if (visitedBtn) { toggleVisited(visitedBtn.getAttribute('data-visited')); return; }
+
+      if (t.closest('#detailShare')) { var sp = currentPlace(); if (sp) sharePlace(sp); return; }
+      if (t.closest('#fixBtn')) {
+        var ff = $('#fixForm');
+        if (ff) { ff.hidden = !ff.hidden; if (!ff.hidden) $('#fixText').focus(); }
+        return;
+      }
+
       var delBtn = t.closest('[data-del]');
       if (delBtn) {
         var id = delBtn.getAttribute('data-del');
@@ -1018,6 +1243,11 @@
       if (!file) return;
       importJSON(file);
       this.value = '';
+    });
+
+    document.addEventListener('submit', function (e) {
+      if (e.target && e.target.id === 'reviewForm') submitReview(e);
+      if (e.target && e.target.id === 'fixForm') submitFix(e);
     });
 
     document.addEventListener('keydown', function (e) {

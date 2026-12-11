@@ -1,5 +1,6 @@
 /* 아이와 오늘 어디가지? — 장소 데이터
-   기준일 2026-12-03. 영업시간·요금은 공식 안내를 확인해 정리했고,
+   기준일 2026-12-03 (2026-12-12 추가분은 sourceChecked에 따로 적음).
+   영업시간·요금은 공식 안내와 인스타 캡처를 확인해 정리했고,
    방문 전 한 번 더 확인이 필요합니다. */
 
 window.PLACES = [
@@ -24,8 +25,20 @@ window.PLACES = [
     ageText: '영유아 ~ 초등',
     tags: ['유아방', '그림책'],
     tip: '1층 어린이자료실 안에 신발을 벗고 노는 유아방이 있어요. 매주 금요일은 문을 닫아요.',
+    booking: { label: '자유 입장', detail: '예약 없이 어린이자료실을 바로 쓸 수 있어요. 단체 견학만 따로 신청해요.' },
+    tips: [
+      '어린이자료실 안에 신발을 벗고 노는 유아방이 있어요.',
+      '매주 금요일과 공휴일은 문을 닫아요.',
+      '지하주차장이 있어 차로 갈 때 편해요.'
+    ],
+    course: [
+      { name: '삼송근린공원', kind: '공원', note: '도보 10분' },
+      { name: '덕수근린공원', kind: '산책', note: '도보 5분' }
+    ],
+    notes: ['고양시 도서관센터가 운영하는 시립도서관이에요. 어린이자료실 안에 그림책과 유아방이 함께 있어 짧게 들르기 좋아요.'],
     sourceName: '고양시 도서관센터',
-    sourceUrl: 'https://www.goyanglib.or.kr/MP/index.do'
+    sourceUrl: 'https://www.goyanglib.or.kr/MP/index.do',
+    sourceChecked: '2026-12-03'
   },
   {
     id: 'samsong-park',
@@ -46,10 +59,22 @@ window.PLACES = [
     parkingShort: '주차 정보 없음',
     ages: ['0-3', '4-7', 'elementary'],
     ageText: '전 연령',
-    tags: ['산책'],
+    tags: ['산책', '놀이터'],
     tip: '삼송역에서 걸어서 10분 남짓이에요. 잠깐 바람 쐬러 나가기 좋아요.',
+    booking: { label: '자유 이용', detail: '상시 열려 있어 예약 없이 언제든 들어갈 수 있어요.' },
+    tips: [
+      '삼송역에서 걸어서 10분 남짓이에요.',
+      '따로 주차장이 없어 도보나 대중교통을 추천해요.',
+      '그늘이 넓어 돗자리 펴고 앉기 좋아요.'
+    ],
+    course: [
+      { name: '고양시립 삼송도서관', kind: '도서관', note: '도보 10분' },
+      { name: '덕수근린공원', kind: '공원', note: '도보 15분' }
+    ],
+    notes: ['동네 산책로와 놀이터가 이어진 근린공원이에요. 짧게 놀다 오기 좋아요.'],
     sourceName: '구글 지도',
-    sourceUrl: 'https://maps.google.com/?q=%EC%82%BC%EC%86%A1%EA%B7%BC%EB%A6%B0%EA%B3%B5%EC%9B%90'
+    sourceUrl: 'https://maps.google.com/?q=%EC%82%BC%EC%86%A1%EA%B7%BC%EB%A6%B0%EA%B3%B5%EC%9B%90',
+    sourceChecked: '2026-12-03'
   },
   {
     id: 'samsong-child-park',
@@ -70,10 +95,21 @@ window.PLACES = [
     parkingShort: '주차 정보 없음',
     ages: ['0-3', '4-7', 'elementary'],
     ageText: '전 연령',
-    tags: ['놀이터'],
+    tags: ['놀이터', '산책'],
     tip: '걸어서 갈 수 있는 동네 어린이공원이에요. 짧게 놀다 오기 좋아요.',
+    booking: { label: '자유 이용', detail: '상시 열려 있어요.' },
+    tips: [
+      '걸어서 갈 수 있는 동네 어린이공원이에요.',
+      '놀이터 옆에 앉을 자리가 있어 짧게 머물기 좋아요.'
+    ],
+    course: [
+      { name: '삼송근린공원', kind: '공원', note: '도보 15분' },
+      { name: '고양시립 삼송도서관', kind: '도서관', note: '도보 15분' }
+    ],
+    notes: ['신원동 주택가에 붙어 있는 어린이공원이에요.'],
     sourceName: '구글 지도',
-    sourceUrl: 'https://maps.google.com/?q=%EC%82%BC%EC%86%A1%EC%96%B4%EB%A6%B0%EC%9D%B41%EA%B3%B5%EC%9B%90'
+    sourceUrl: 'https://maps.google.com/?q=%EC%82%BC%EC%86%A1%EC%96%B4%EB%A6%B0%EC%9D%B41%EA%B3%B5%EC%9B%90',
+    sourceChecked: '2026-12-03'
   },
   {
     id: 'deoksu-park',
@@ -94,10 +130,21 @@ window.PLACES = [
     parkingShort: '주차 정보 없음',
     ages: ['0-3', '4-7', 'elementary'],
     ageText: '전 연령',
-    tags: ['산책'],
+    tags: ['산책', '놀이터'],
     tip: '삼송도서관에서 가까워요. 도서관 들렀다가 산책하기 좋아요.',
+    booking: { label: '자유 이용', detail: '상시 열려 있어요.' },
+    tips: [
+      '삼송도서관에서 걸어서 갈 수 있어요.',
+      '산책로가 완만해 유모차 끌고 돌기 좋아요.'
+    ],
+    course: [
+      { name: '고양시립 삼송도서관', kind: '도서관', note: '도보 5분' },
+      { name: '삼송근린공원', kind: '공원', note: '도보 15분' }
+    ],
+    notes: ['도서관과 이어진 근린공원이에요. 책 읽고 나와서 잠깐 걷기 좋아요.'],
     sourceName: '구글 지도',
-    sourceUrl: 'https://maps.google.com/?q=%EB%8D%95%EC%88%98%EA%B7%BC%EB%A6%B0%EA%B3%B5%EC%9B%90'
+    sourceUrl: 'https://maps.google.com/?q=%EB%8D%95%EC%88%98%EA%B7%BC%EB%A6%B0%EA%B3%B5%EC%9B%90',
+    sourceChecked: '2026-12-03'
   },
   {
     id: 'goyang-childrens-museum',
@@ -121,8 +168,20 @@ window.PLACES = [
     ageText: '영유아 ~ 초등',
     tags: ['36개월 미만 무료', '100% 사전예약', '수유실'],
     tip: '회차별 750명, 100% 온라인 사전예약제예요. 매달 20일 10시부터 다음 달 예매가 열려요.',
+    booking: { label: '사전예약 필수', detail: '매달 20일 10시에 다음 달 예매가 열려요. 회차별 750명이고 현장 발권은 없어요.' },
+    tips: [
+      '36개월 미만은 무료예요. 예매할 때 아이 나이를 확인해 주세요.',
+      '주말·공휴일은 지하주차장이 금방 차요. 30분 일찍 도착하면 편해요.',
+      '수유실이 있어 아기와 함께 가도 괜찮아요.'
+    ],
+    course: [
+      { name: '고양 한국마사회 원당목장', kind: '체험', note: '차 10분' },
+      { name: '쥬쥬랜드', kind: '체험', note: '차 15분' }
+    ],
+    notes: ['고양시가 운영하는 어린이박물관이에요. 1부·2부로 나눠 회차제로 운영하고, 몸으로 만지고 노는 전시가 많아요.'],
     sourceName: '고양어린이박물관',
-    sourceUrl: 'https://www.goyangcm.or.kr/'
+    sourceUrl: 'https://www.goyangcm.or.kr/',
+    sourceChecked: '2026-12-03'
   },
   {
     id: 'monster-park-ilsan',
@@ -145,8 +204,20 @@ window.PLACES = [
     ageText: '영유아·유아',
     tags: ['키즈카페', '이마트'],
     tip: '이마트 일산점 2층이라 장 보러 갈 때 같이 들르기 좋아요.',
+    booking: { label: '현장 접수', detail: '예약 없이 가서 시간 단위로 결제해요. 주말 오후는 대기할 수 있어요.' },
+    tips: [
+      '이마트 일산점 2층이라 장 보러 갈 때 같이 들르기 좋아요.',
+      '이마트 주차장을 그대로 쓸 수 있어요.',
+      '시간 단위 요금이라 두 시간 정도로 잡으면 알맞아요.'
+    ],
+    course: [
+      { name: '이마트 일산점', kind: '쇼핑', note: '같은 건물' },
+      { name: '일산호수공원', kind: '공원', note: '차 10분' }
+    ],
+    notes: ['이마트 안에 있는 실내 키즈카페예요. 볼풀과 트램펄린처럼 몸으로 노는 시설이 중심이에요.'],
     sourceName: '구글 지도 · 몬스터파크',
-    sourceUrl: 'https://monster-park.com/'
+    sourceUrl: 'https://monster-park.com/',
+    sourceChecked: '2026-12-03'
   },
   {
     id: 'waggle-ilsan',
@@ -167,10 +238,21 @@ window.PLACES = [
     parkingShort: '건물 주차장',
     ages: ['0-3', '4-7'],
     ageText: '영유아·유아',
-    tags: ['키즈카페'],
+    tags: ['키즈카페', '실내놀이'],
     tip: '일산차병원 지하 1층에 있는 실내 놀이 공간이에요.',
+    booking: { label: '현장 접수', detail: '예약 없이 이용하고, 시간 단위로 결제해요.' },
+    tips: [
+      '일산차병원 지하 1층이라 비 오는 날 가기 좋아요.',
+      '건물 주차장을 쓸 수 있어요.'
+    ],
+    course: [
+      { name: '일산호수공원', kind: '공원', note: '차 10분' },
+      { name: '이마트 일산점', kind: '쇼핑', note: '차 5분' }
+    ],
+    notes: ['병원 건물 지하에 있는 실내 놀이 공간이에요.'],
     sourceName: '구글 지도',
-    sourceUrl: 'https://maps.google.com/?q=%EC%99%80%EA%B8%80%EC%95%84%EC%9D%B4+%EC%9D%BC%EC%82%B0'
+    sourceUrl: 'https://maps.google.com/?q=%EC%99%80%EA%B8%80%EC%95%84%EC%9D%B4+%EC%9D%BC%EC%82%B0',
+    sourceChecked: '2026-12-03'
   },
   {
     id: 'ilsan-lake-park',
@@ -194,8 +276,20 @@ window.PLACES = [
     ageText: '전 연령',
     tags: ['산책', '유모차'],
     tip: '넓어서 유모차 끌고 산책하기 좋아요. 공영주차장은 유료예요.',
+    booking: { label: '자유 이용', detail: '상시 열려 있어요. 공영주차장만 요금을 내요.' },
+    tips: [
+      '넓어서 유모차 끌고 산책하기 좋아요.',
+      '공영주차장은 유료예요. 주말엔 만차가 잦아요.',
+      '호수 한 바퀴는 유아와 걷기엔 길어서 절반만 돌아도 충분해요.'
+    ],
+    course: [
+      { name: '몬스터파크 일산점', kind: '실내', note: '차 10분' },
+      { name: '아쿠아플라넷 일산', kind: '체험', note: '차 15분' }
+    ],
+    notes: ['호수를 가운데 두고 산책로와 잔디밭이 이어지는 큰 공원이에요.'],
     sourceName: '구글 지도',
-    sourceUrl: 'https://maps.google.com/?q=%EC%9D%BC%EC%82%B0%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90'
+    sourceUrl: 'https://maps.google.com/?q=%EC%9D%BC%EC%82%B0%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90',
+    sourceChecked: '2026-12-03'
   },
   {
     id: 'aquaplanet-ilsan',
@@ -219,8 +313,20 @@ window.PLACES = [
     ageText: '전 연령',
     tags: ['36개월 미만 무료', '수족관'],
     tip: '36개월 미만은 무료, 관람하면 주차가 최대 4시간 무료예요. 웨건형 유모차는 반입이 제한돼요.',
+    booking: { label: '자유 입장', detail: '예약 없이 갈 수 있어요. 관람권은 현장이나 온라인에서 사요.' },
+    tips: [
+      '36개월 미만은 무료예요. 증빙을 챙기면 확인이 빨라요.',
+      '관람하면 주차가 최대 4시간 무료예요.',
+      '웨건형 유모차는 반입이 제한돼요. 일반 유모차로 가세요.'
+    ],
+    course: [
+      { name: '현대모터스튜디오 고양', kind: '체험', note: '차 5분' },
+      { name: '일산호수공원', kind: '공원', note: '차 15분' }
+    ],
+    notes: ['실내 수족관이에요. 물고기 수조와 공연장이 이어져 비 오는 날에도 돌기 좋아요.'],
     sourceName: '아쿠아플라넷 일산',
-    sourceUrl: 'https://www.aquaplanet.co.kr/ilsan/information/use_price.do'
+    sourceUrl: 'https://www.aquaplanet.co.kr/ilsan/information/use_price.do',
+    sourceChecked: '2026-12-03'
   },
   {
     id: 'hyundai-motorstudio',
@@ -234,7 +340,7 @@ window.PLACES = [
     hoursShort: '09:00 – 20:00',
     closedDays: [1],
     closedText: '월요일(체험전시)',
-    fee: 'paid',
+    fee: 'free',
     feeShort: '자유전시 무료',
     feeFull: '1·2층 자유전시 무료 · 체험전시 어린이 5,000원 / 성인 10,000원',
     parking: true,
@@ -244,7 +350,222 @@ window.PLACES = [
     ageText: '전 연령',
     tags: ['자동차', '유모차'],
     tip: '1·2층 자유 전시는 무료로 둘러볼 수 있어요. 체험전시는 사전예약제이고 월요일은 쉬어요.',
+    booking: { label: '체험은 사전예약', detail: '자유전시는 예약 없이 무료, 체험전시는 온라인으로 미리 예약해요.' },
+    tips: [
+      '1·2층 자유 전시는 무료예요.',
+      '체험전시는 사전예약제이고 월요일은 쉬어요.',
+      '체험하면 주차 2시간이 무료예요.'
+    ],
+    course: [
+      { name: '아쿠아플라넷 일산', kind: '체험', note: '차 5분' },
+      { name: '일산호수공원', kind: '공원', note: '차 15분' }
+    ],
+    notes: ['자동차 전시와 체험 시설이 함께 있는 공간이에요. 자유 전시만 봐도 넓어서 한 시간은 족히 걸려요.'],
     sourceName: '현대모터스튜디오 · 한국관광공사',
-    sourceUrl: 'https://motorstudio.hyundai.com/goyang'
+    sourceUrl: 'https://motorstudio.hyundai.com/goyang',
+    sourceChecked: '2026-12-03'
+  },
+  {
+    id: 'wondang-horse-farm',
+    name: '고양 한국마사회 원당목장',
+    kind: 'outdoor',
+    lat: 37.6614735, lng: 126.8682491,
+    region: '덕양구 원당동',
+    address: '경기 고양시 덕양구 서삼릉길 233-112',
+    phone: '02-1566-3333',
+    hours: '수 – 일 09:00 – 16:30 · 입장 마감 15:30 (17:00 퇴장)',
+    hoursShort: '수 – 일 09:00 – 16:30',
+    closedDays: [1, 2],
+    closedText: '월요일·화요일',
+    fee: 'free',
+    feeShort: '무료',
+    feeFull: '입장료 무료 · 주차 무료',
+    parking: true,
+    parkingShort: '무료 주차장',
+    parkingFull: '입장료·주차 모두 무료',
+    ages: ['0-3', '4-7', 'elementary'],
+    ageText: '전 연령',
+    tags: ['말·목장', '무료'],
+    tip: '말들이 뛰는 초원과 하얀 울타리 길을 따라 산책하듯 둘러보는 곳이에요. 돗자리와 곤충채집 통을 챙기면 좋아요.',
+    booking: { label: '예약 없이 입장', detail: '수~일 09:00~16:30 운영, 입장 마감은 15:30이에요. 월·화는 정기휴무예요.' },
+    tips: [
+      '넓은 잔디에 돗자리 펴고 앉기 좋아요. 그늘도 많아요.',
+      '곤충 채집 통과 비눗방울을 챙기면 아이가 오래 놀아요.',
+      '쓰레기통이 없어요. 가져온 쓰레기는 꼭 다시 챙겨 나와야 해요.',
+      '킥보드·자전거·반려견은 출입이 안 돼요.',
+      '화장실은 출발대 쪽에만 있어요. 들어가기 전에 먼저 들러 주세요.',
+      '외부인 출입금지 구역이 있으니 산책할 때 안내판을 봐 주세요.'
+    ],
+    course: [
+      { name: '고양어린이박물관', kind: '박물관', note: '차 10분' },
+      { name: '쥬쥬랜드', kind: '체험', note: '차 15분' },
+      { name: '서삼릉', kind: '산책', note: '차 5분' }
+    ],
+    notes: [
+      '한국마사회가 운영하는 종마 목장이에요. 말들이 지나다니는 초원과 하얀 울타리 길이 이어져 사진 찍기 좋아요.',
+      '말은 그날그날 위치가 달라서 가까이 볼 때도, 멀리서 볼 때도 있어요.'
+    ],
+    sourceName: '인스타 캡처 · 한국마사회 안내',
+    sourceUrl: 'https://www.kra.co.kr/',
+    sourceChecked: '2026-12-12'
+  },
+  {
+    id: 'boramae-safety',
+    name: '보라매안전체험관',
+    kind: 'indoor',
+    lat: 37.4928812, lng: 126.9172711,
+    region: '동작구 신대방동',
+    address: '서울 동작구 여의대방로20나길 16',
+    phone: '02-2027-4100',
+    hours: '10:00 – 17:00 (체험은 회차제)',
+    hoursShort: '10:00 – 17:00',
+    closedDays: [1],
+    closedText: '월요일·1월 1일·설·추석',
+    fee: 'free',
+    feeShort: '무료',
+    feeFull: '체험 무료 (서울시 소방재난본부 운영)',
+    parking: true,
+    parkingShort: '보라매공원 주차장',
+    parkingFull: '보라매공원 정문 공영주차장 · 5분 360원 · 다둥이 30~50% 할인',
+    ages: ['4-7', 'elementary'],
+    ageText: '방수체험 전 연령 · 대부분 8세 이상',
+    tags: ['사전예약', '무료'],
+    tip: '체험마다 나이 기준이 달라요. 36개월 아이는 방수체험과 안전놀이 위주로 고르면 돼요.',
+    booking: { label: '온라인 사전예약', detail: '매월 1일 00시에 두 달 뒤 예약이 열려요. 지진·태풍풍수해가 인기라 먼저 잡아야 해요.' },
+    tips: [
+      '지진·태풍풍수해가 제일 인기예요. 열리자마자 잡아야 해요.',
+      '물이 튈 수 있어 수건을 챙기고, 체험관 안 드라이기가 있어요.',
+      '화재안전체험은 소화기를 쏠 때 부모님이 아이 옆에 서요.',
+      '완강기 체험은 짧은 바지를 입고 가지 마세요.',
+      '수업 시작 10분 전에는 도착해 주세요.',
+      '주차는 보라매공원 정문 공영주차장이 가까워요. 걸어서 5분이에요.'
+    ],
+    course: [
+      { name: '보라매공원', kind: '공원', note: '도보 5분' }
+    ],
+    notes: [
+      '서울시 소방재난본부가 운영하는 무료 안전 체험 시설이에요. 지진·태풍·화재·교통사고를 실제처럼 겪어 보는 프로그램이 있어요.',
+      '체험마다 대상 나이가 달라서, 예약 전에 프로그램별 기준을 확인해야 해요.'
+    ],
+    sourceName: '서울시 소방재난본부 · 인스타 캡처',
+    sourceUrl: 'http://safe119.seoul.go.kr/',
+    sourceChecked: '2026-12-12'
+  },
+  {
+    id: 'royal-roastery-gwangju',
+    name: '로열로스터리 경기광주점',
+    kind: 'indoor',
+    lat: 37.3828138, lng: 127.290811,
+    region: '광주시 초월읍',
+    address: '경기 광주시 초월읍 경충대로 1205',
+    phone: '0507-1426-0443',
+    hours: '매일 10:00 – 21:00 · 브레이크 15:00 – 16:00 (주말·공휴일 제외)',
+    hoursShort: '10:00 – 21:00',
+    closedDays: [],
+    closedText: '없음',
+    fee: 'paid',
+    feeShort: '카페 메뉴',
+    feeFull: '카페 메뉴 주문 (브런치·베이커리)',
+    parking: true,
+    parkingShort: '야외 주차장',
+    parkingFull: '건물 앞·옆 야외 주차장 · 주말에도 자리 넉넉',
+    ages: ['0-3', '4-7'],
+    ageText: '영유아·유아',
+    tags: ['수유실', '키즈놀이'],
+    tip: '1층은 플랜테리어 카페와 수유실, 3층은 SKY PLAY PARK예요. 파스타·피자 브런치도 함께 팔아요.',
+    booking: { label: '예약 없이 방문', detail: '카페이라 예약 없이 가요. 단체석·룸은 따로 문의해요.' },
+    tips: [
+      '1층에 수유실이 있어 아기와 와도 편해요.',
+      '유아의자가 준비돼 있어요.',
+      '3층 SKY PLAY PARK에서 아이가 놀 수 있어요.',
+      '1층과 3층 야외에 홀 공간이 있어 사진 남기기 좋아요.',
+      '파스타·피자 브런치가 있어 식사까지 한 번에 해결돼요.',
+      '주말 브런치 주문은 19:50에 마감해요.'
+    ],
+    course: [],
+    notes: [
+      '예전 세컨드원 바이브 초월점이 로열로스터리로 바뀐 곳이에요. 1층은 플랜테리어 카페와 수유실, 2층은 로스팅룸, 3층은 SKY PLAY PARK로 쓰여요.',
+      '커피와 베이커리뿐 아니라 파스타·피자 같은 브런치 메뉴도 있어 가족끼리 식사하러 가도 좋아요.'
+    ],
+    sourceName: '인스타 캡처 · 매장 안내',
+    sourceUrl: '',
+    sourceChecked: '2026-12-12'
+  },
+  {
+    id: 'omuamua-farm',
+    name: '오무아무아 팜투어',
+    kind: 'outdoor',
+    lat: 36.9101483, lng: 128.3463466,
+    region: '단양군 대강면',
+    address: '충북 단양군 대강면 사인암로 615',
+    phone: '0507-1363-8526',
+    hours: '10:00 – 17:00 (화요일 휴무)',
+    hoursShort: '10:00 – 17:00',
+    closedDays: [2],
+    closedText: '화요일',
+    fee: 'paid',
+    feeShort: '미니지프 25,000원',
+    feeFull: '미니지프 2인 25,000원 · 36개월 미만 5,000원 · 공룡타기 5,000원 · 유아전동카 20분 10,000원',
+    parking: true,
+    parkingShort: '주차 편함',
+    parkingFull: '주차장이 넓어 편하게 댈 수 있어요',
+    ages: ['0-3', '4-7', 'elementary'],
+    ageText: '영유아 ~ 초등',
+    tags: ['미니지프', '체험'],
+    tip: '미니지프가 대표 체험이에요. 36개월 미만은 5,000원, 공룡타기 5,000원, 유아전동카는 20분 10,000원이에요.',
+    booking: { label: '현장 결제', detail: '예약 없이 가서 체험별로 결제해요. 화요일은 쉬어요.' },
+    tips: [
+      '미니지프는 2인 기준 25,000원이고, 36개월 미만은 5,000원이에요.',
+      '공룡타기 5,000원, 유아전동카는 20분에 10,000원이에요.',
+      '주차장이 넓어 차로 가기 편해요.',
+      '같은 자리에 카페가 있어 쉬어 가기 좋아요.'
+    ],
+    course: [
+      { name: '카페 산', kind: '카페', note: '차 10분' },
+      { name: '북벽테마공원', kind: '산책', note: '차 10분' }
+    ],
+    notes: [
+      '단양 대강면에 있는 체험 농장이에요. 미니지프를 직접 몰고 다니는 체험이 대표이고, 공룡 조형물과 유아전동카도 있어요.',
+      '예쁜 정원이 있는 카페가 함께 있어 아이와 쉬어 가기 좋아요.'
+    ],
+    sourceName: '인스타 캡처 · 매장 안내',
+    sourceUrl: '',
+    sourceChecked: '2026-12-12'
+  },
+  {
+    id: 'ganong-forest',
+    name: '가농포레스트',
+    kind: 'outdoor',
+    lat: 37.6273456, lng: 126.5974329,
+    region: '김포시 대곶면',
+    address: '경기 김포시 대곶면 삭시갈마로 139',
+    hours: '캠크닉 2시간 30분 / 4시간 (예약제)',
+    hoursShort: '예약제 운영',
+    closedDays: [],
+    closedText: 'SNS 공지 확인',
+    fee: 'paid',
+    feeShort: '2인 4만 원~',
+    feeFull: '캠크닉 2인 4만 원(2시간 30분) / 2인 6만 원(4시간, 텐트) · 최대 인원 추가 가능',
+    parking: true,
+    parkingShort: '주차 가능',
+    ages: ['0-3', '4-7', 'elementary'],
+    ageText: '영유아 ~ 초등',
+    tags: ['캠크닉', '동물교감'],
+    tip: '소나무 숲 아래 마련된 자리에서 노는 캠크닉이에요. 병아리 교감, 계란 수확, 화분 심기 같은 프로그램이 상시로 있어요.',
+    booking: { label: '예약제', detail: '캠크닉 자리를 미리 예약해요. 2인 4만 원(2시간 30분) 또는 6만 원(4시간, 텐트)이에요.' },
+    tips: [
+      '2시간 30분 코스는 간단한 스낵·젤리·물·비눗방울·조화·하트 거울을 줘요.',
+      '4시간 코스는 텐트와 캠핑박스(라면·김치·반합·국자·식기·버너·부탄가스)까지 준비돼요.',
+      '상시 프로그램은 병아리 교감, 동물 먹이주기, 계란 3개 수확, 화분 심기, 물주기, 숲속 미술놀이, 카드 꾸미기예요.',
+      '특별 프로그램은 시즌마다 바뀌어서 SNS 공지를 확인해야 해요.'
+    ],
+    course: [],
+    notes: [
+      '소나무 숲 아래에 캠크닉 자리를 만들어 둔 체험 농장이에요. 준비물이 거의 다 갖춰져 있어 손만 들고 가면 돼요.',
+      '병아리 교감과 계란 수확처럼 아이가 직접 만지는 프로그램이 상시로 돌아가요.'
+    ],
+    sourceName: '인스타 캡처 · @my_seoa_',
+    sourceUrl: '',
+    sourceChecked: '2026-12-12'
   }
 ];
