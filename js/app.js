@@ -175,12 +175,10 @@
   }
 
   /* ── 카드 ── */
+  /* ── 카드 친구 — 8자리 순환 (평평한 바닥을 테두리에 붙임) ── */
   function peekChar(i) {
     var at = PEEKS[((i % 8) + 8) % 8];
-    var from = '';
-    if (at.cls === 'p2' || at.cls === 'p5' || at.cls === 'p7') from += ' from-r';
-    if (at.cls === 'p1' || at.cls === 'p5' || at.cls === 'p8') from += ' from-b';
-    return '<span class="peek ' + at.cls + from + '" aria-hidden="true"><span class="friend ' + at.color + '"></span></span>';
+    return '<span class="peek ' + at.cls + '" aria-hidden="true"><span class="friend ' + at.color + '"></span></span>';
   }
 
   /* 카드 태그는 2개 고정 — 모자라면 공간·비용으로 채운다 */
@@ -222,9 +220,9 @@
   /* 사진이 있는 카드끼리만 8자리 순환을 이어 간다 (사진 없는 카드는 순번을 비우지 않음) */
   function renderCards(places) {
     var n = 0;
-    return places.map(function (p) {
-      var idx = 0;
-      if (p.photo) { idx = n; n += 1; }
+    return places.map(function (p, i) {
+      var idx = p.photo ? n : i;
+      if (p.photo) n += 1;
       return seedCard(p, idx);
     }).join('');
   }

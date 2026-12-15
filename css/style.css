@@ -81,17 +81,20 @@ main{min-height:100dvh;padding:0 16px 130px}
 }
 .approved-header>.friend{display:none}
 
-/* ── 친구들 (friends-transparent.png 스프라이트) ── */
+/* ── 친구들 (캐릭터마다 오려낸 투명 PNG — 잘리지 않고 한 마리 전체가 보인다) ──
+   콩닥이=red 521×304 · 빼꼼이=purple 494×325 · 핑긋이=yellow 543×275 · 쏙쏙이=green 538×332
+   기준 크기는 높이 20px, 비율은 원본 그대로. 배경은 contain이라 어떤 상자에서도 잘리지 않는다. */
 .friend{
   display:block;
   flex-shrink:0;
-  background-image:url(../assets/friends.png);
   background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
 }
-.friend.red   {background-position:-22px -79px;background-size:326px 326px;width:130px;height:76px}
-.friend.purple{background-position:-86px -35px;background-size:157px 157px;width:62px;height:39px}
-.friend.yellow{background-position:-13px -134px;background-size:213px 213px;width:85px;height:41px}
-.friend.green {background-position:-80px -84px;background-size:150px 150px;width:60px;height:40px}
+.friend.red   {background-image:url(../assets/friend-red.png);    width:34px;height:20px}
+.friend.purple{background-image:url(../assets/friend-purple.png); width:30px;height:20px}
+.friend.yellow{background-image:url(../assets/friend-yellow.png); width:40px;height:20px}
+.friend.green {background-image:url(../assets/friend-green.png);  width:32px;height:20px}
 
 /* ── 필터 알약 ── */
 .filters{display:flex;gap:6px;margin:0 3px 7px}
@@ -123,15 +126,13 @@ main{min-height:100dvh;padding:0 16px 130px}
   position:relative;
   display:block;
   flex-shrink:0;
-  width:30px;height:29px;
-  overflow:hidden;
+  width:32px;height:22px;
+  overflow:visible;
 }
 .filter-leaf .friend.green{
   position:absolute;
-  background-position:-81px -87px;
-  width:65px;height:41px;
-  transform:scale(.58);
-  transform-origin:0 0;
+  left:0;top:1px;
+  width:32px;height:20px;
 }
 .chip-count{
   display:inline-grid;
@@ -291,27 +292,19 @@ main{min-height:100dvh;padding:0 16px 130px}
   letter-spacing:-.02em;
 }
 
-/* 빼꼼 친구 — 카드마다 8자리 순환
-   1 빨강 왼아래 모서리 / 2 보라 오른쪽 60% / 3 노랑 위 가장자리 가운데 / 4 초록 왼쪽 35%
-   5 빨강 오른아래 / 6 보라 왼위 / 7 노랑 오른위 / 8 초록 아래 살짝 오른쪽
-   걸친 쪽은 카드/사진 경계에서만 잘리고, 카드 밖으로는 넘치지 않는다. */
-.peek{position:absolute;z-index:3;pointer-events:none;width:0;height:0}
-.peek>.friend{position:absolute;left:0;top:0;transform-origin:0 0}
-.peek>.friend.red{transform:scale(.4)}
-.peek>.friend.purple{transform:scale(.52)}
-.peek>.friend.yellow{transform:scale(.44)}
-.peek>.friend.green{transform:scale(.56)}
-.peek.from-r>.friend{left:auto;right:0;transform-origin:100% 0}
-.peek.from-b>.friend{top:auto;bottom:0;transform-origin:0 100%}
-.peek.from-r.from-b>.friend{transform-origin:100% 100%}
-.peek.p1{left:-7px;bottom:-6px}
-.peek.p2{right:-9px;top:58%}
-.peek.p3{left:38%;top:-7px}
-.peek.p4{left:-9px;top:33%}
-.peek.p5{right:-9px;bottom:-6px}
-.peek.p6{left:-7px;top:4px}
-.peek.p7{right:26%;top:-7px}
-.peek.p8{left:56%;bottom:-6px}
+/* 카드 친구 — 평평한 바닥면을 사진·글 사이 선반 선에 딱 붙여 앉힌다 (8자리 순환)
+   측면(±90°)로 돌리면 친구 얼굴이 테두리 선에 걸려 "잘린 것처럼" 보여서, 여덟 자리 모두 선반 선 위에 앉히고 좌우 위치만 달리했다.
+   바닥면은 선에 정확히 닿고, 몸통은 사진 안쪽에 들어와 잘리지 않는다. */
+.peek{position:absolute;z-index:3;pointer-events:none}
+.peek>.friend{position:absolute;inset:0;width:100%;height:100%}
+.peek.p1{left:15%;bottom:0;width:46px;height:27px;margin-left:-23px}
+.peek.p2{left:36%;bottom:0;width:39px;height:26px;margin-left:-19.5px}
+.peek.p3{left:58%;bottom:0;width:50px;height:25px;margin-left:-25px}
+.peek.p4{left:80%;bottom:0;width:42px;height:26px;margin-left:-21px}
+.peek.p5{left:26%;bottom:0;width:46px;height:27px;margin-left:-23px}
+.peek.p6{left:48%;bottom:0;width:39px;height:26px;margin-left:-19.5px}
+.peek.p7{left:68%;bottom:0;width:50px;height:25px;margin-left:-25px}
+.peek.p8{left:86%;bottom:0;width:42px;height:26px;margin-left:-21px}
 
 /* 찜 하트 */
 .heart{
@@ -380,14 +373,14 @@ main{min-height:100dvh;padding:0 16px 130px}
 }
 .page-head p{margin:4px 0 0;color:#7d776b;font-size:13px}
 /* 페이지 머리 캐릭터 — 페이지마다 색을 고정 배정 (MY는 사람별 랜덤, JS가 색을 넣는다) */
-.page-friend{position:absolute;right:8px;bottom:6px;width:0;height:0;z-index:1}
+.page-friend{position:absolute;right:8px;bottom:0;width:0;height:0;z-index:1}
 .page-friend>.friend{position:absolute;right:0;bottom:0;transform-origin:100% 100%}
-.page-friend>.friend.red{transform:scale(.43)}
-.page-friend>.friend.purple{transform:scale(.9)}
-.page-friend>.friend.yellow{transform:scale(.66)}
-.page-friend>.friend.green{transform:scale(.93)}
+.page-friend>.friend.red{transform:scale(1.65)}
+.page-friend>.friend.purple{transform:scale(1.8)}
+.page-friend>.friend.yellow{transform:scale(1.4)}
+.page-friend>.friend.green{transform:scale(1.7)}
 /* 내 장소: 아래 베이지 상자 선에 캐릭터가 걸치도록 잘림 허용 */
-#view-mine .page-friend{bottom:-3px}
+#view-mine .page-friend{bottom:0}
 #view-mine .account-box{margin-top:0}
 .mine-tools{display:flex;gap:6px;margin-top:12px}
 
@@ -404,7 +397,10 @@ main{min-height:100dvh;padding:0 16px 130px}
 }
 .cone-tag{
   flex:0 0 auto;
-  padding:3px 9px;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 9px 3px 6px;
   border-radius:999px;
   background:#f6e2b8;
   color:#8a6a2c;
@@ -412,7 +408,82 @@ main{min-height:100dvh;padding:0 16px 130px}
   font-weight:700;
   letter-spacing:-.02em;
 }
+.cone-ico{flex:0 0 auto;width:13px;height:15px}
 .cone-note p{margin:0;color:#7a6a4d;font-size:11.5px;line-height:1.65;letter-spacing:-.01em}
+
+/* ── 우리 친구들 (MY) ── */
+.friends-intro{
+  margin:0 0 18px;
+  padding:16px 14px 14px;
+  border-radius:18px;
+  background:#fffdf6;
+  box-shadow:0 2px 8px rgba(90,78,58,.05);
+}
+.friends-intro h2{
+  font-family:Gaegu,"Noto Sans KR",sans-serif;
+  font-weight:700;
+  font-size:23px;
+  line-height:1.3;
+  letter-spacing:-1px;
+  color:#26241f;
+}
+.friends-sub{
+  margin:3px 0 0;
+  color:#8a857c;
+  font-size:10.5px;
+  font-weight:400;
+  line-height:1.55;
+  letter-spacing:-.01em;
+}
+/* 친구들이 나란히 앉는 선반 — 평평한 바닥이 이 선에 정확히 붙는다 */
+.friends-shelf{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-around;
+  gap:2px;
+  margin:12px 0 0;
+  padding:0 2px;
+  border-bottom:2px solid #f0e6d0;
+}
+.friends-shelf>.friend{transform:scale(1.6);transform-origin:50% 100%}
+.friends-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px 10px;
+  margin:14px 0 0;
+  padding:0;
+  list-style:none;
+}
+.friend-name{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  color:#3f3a33;
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:-.02em;
+}
+.friend-name .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+.friend-name .dot.red{background:#e5402c}
+.friend-name .dot.purple{background:#5d78d0}
+.friend-name .dot.yellow{background:#f0be14}
+.friend-name .dot.green{background:#1d9e4f}
+.friend-name em{font-style:normal;font-weight:500;color:#a49a86;font-size:9.5px}
+.friend-item p{margin:3px 0 0;color:#6f6a60;font-size:10.5px;font-weight:400;line-height:1.6;letter-spacing:-.01em}
+.friends-tip{
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+  margin:13px 0 0;
+  padding-top:10px;
+  border-top:1px dashed #f0e6d0;
+  color:#7a6a4d;
+  font-size:10.5px;
+  font-weight:400;
+  line-height:1.65;
+  letter-spacing:-.01em;
+}
+.friends-tip b{font-weight:700;color:#8a6a2c}
 
 /* ── 하단 탭바 ── */
 .bottom-nav{
@@ -587,10 +658,10 @@ input:focus{outline:none;border-color:#9ec1ea;box-shadow:0 0 0 3px #78a0e624}
   pointer-events:none;
 }
 .photo-soon .friend{margin-bottom:2px;position:relative;z-index:1}
-.photo-soon .friend.purple{transform:scale(.62)}
-.photo-soon .friend.green{transform:scale(.72)}
-.photo-soon .friend.yellow{transform:scale(.62)}
-.photo-soon .friend.red{transform:scale(.42)}
+.photo-soon .friend.purple{transform:scale(1.2)}
+.photo-soon .friend.green{transform:scale(1.2)}
+.photo-soon .friend.yellow{transform:scale(1.2)}
+.photo-soon .friend.red{transform:scale(1.15)}
 .photo-soon b{font-size:11.5px;font-weight:800;color:#6f8d84;letter-spacing:-.02em;position:relative;z-index:1}
 .photo-soon em{font-style:normal;font-size:9.5px;color:#9db2aa;position:relative;z-index:1}
 
@@ -624,7 +695,7 @@ input:focus{outline:none;border-color:#9ec1ea;box-shadow:0 0 0 3px #78a0e624}
   box-shadow:0 2px 10px rgba(90,78,58,.10);
 }
 .detail-photo.photo-soon{height:142px;display:grid;place-content:center;justify-items:center;gap:2px;box-shadow:none;border:1px dashed #e4ddce;position:relative}
-.detail-photo.photo-soon .friend.purple{transform:scale(.95)}
+.detail-photo.photo-soon .friend.purple{transform:scale(1.9)}
 .detail-photo.photo-soon b{font-size:12.5px;font-weight:800;color:#7d948c}
 .detail-photo.photo-soon em{font-style:normal;font-size:10px;color:#a3b5ae;margin-top:2px}
 .detail-name{
@@ -698,10 +769,10 @@ input:focus{outline:none;border-color:#9ec1ea;box-shadow:0 0 0 3px #78a0e624}
 .review-card{display:flex;gap:9px;padding:11px 12px;border-radius:14px;background:#fff;border:1px solid #f0ece3;box-shadow:0 1px 4px rgba(90,78,58,.04)}
 .review-face{position:relative;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:#f8f4ea;overflow:hidden}
 .review-face .friend{position:absolute;left:50%;top:50%}
-.review-face .friend.red{transform:translate(-50%,-50%) scale(.24)}
-.review-face .friend.purple{transform:translate(-50%,-50%) scale(.4)}
-.review-face .friend.yellow{transform:translate(-50%,-50%) scale(.35)}
-.review-face .friend.green{transform:translate(-50%,-50%) scale(.42)}
+.review-face .friend.red,
+.review-face .friend.purple,
+.review-face .friend.yellow,
+.review-face .friend.green{transform:translate(-50%,-50%) scale(.85)}
 .review-copy{min-width:0}
 .review-meta{margin:0;font-size:10.5px;color:#9a9488;letter-spacing:-.01em}
 .review-text{margin:3px 0 0;font-size:12.5px;line-height:1.6;color:#3f3a33;letter-spacing:-.01em}
@@ -759,6 +830,7 @@ input:focus{outline:none;border-color:#9ec1ea;box-shadow:0 0 0 3px #78a0e624}
   color:#8fa8a2;
   font-size:10px;
 }
+.photo-empty-mini .friend.purple{transform:scale(1.3)}
 
 /* ── 토스트 ── */
 .toast{
@@ -805,10 +877,10 @@ input:focus{outline:none;border-color:#9ec1ea;box-shadow:0 0 0 3px #78a0e624}
   left:50%;top:50%;
   transform-origin:center;
 }
-.account-avatar .friend.red{transform:translate(-50%,-50%) scale(.368)}
-.account-avatar .friend.purple{transform:translate(-50%,-50%) scale(.718)}
-.account-avatar .friend.yellow{transform:translate(-50%,-50%) scale(.612)}
-.account-avatar .friend.green{transform:translate(-50%,-50%) scale(.7)}
+.account-avatar .friend.red{transform:translate(-50%,-50%) scale(1.4)}
+.account-avatar .friend.purple{transform:translate(-50%,-50%) scale(1.4)}
+.account-avatar .friend.yellow{transform:translate(-50%,-50%) scale(1.25)}
+.account-avatar .friend.green{transform:translate(-50%,-50%) scale(1.4)}
 .account-copy{flex:1;min-width:0;display:block}
 .account-copy strong{
   display:block;
