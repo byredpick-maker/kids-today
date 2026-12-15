@@ -368,6 +368,7 @@ window.PLACES = [
   {
     id: 'wondang-horse-farm',
     name: '고양 한국마사회 원당목장',
+    photoLabel: '말·목장',
     kind: 'outdoor',
     lat: 37.6614735, lng: 126.8682491,
     region: '덕양구 원당동',
@@ -412,6 +413,7 @@ window.PLACES = [
   {
     id: 'boramae-safety',
     name: '보라매안전체험관',
+    photoLabel: '안전체험',
     kind: 'indoor',
     lat: 37.4928812, lng: 126.9172711,
     region: '동작구 신대방동',
@@ -454,6 +456,7 @@ window.PLACES = [
   {
     id: 'royal-roastery-gwangju',
     name: '로열로스터리 경기광주점',
+    photoLabel: '카페·놀이',
     kind: 'indoor',
     lat: 37.3828138, lng: 127.290811,
     region: '광주시 초월읍',
@@ -471,7 +474,7 @@ window.PLACES = [
     parkingFull: '건물 앞·옆 야외 주차장 · 주말에도 자리 넉넉',
     ages: ['0-3', '4-7'],
     ageText: '영유아·유아',
-    tags: ['수유실', '키즈놀이'],
+    tags: ['키즈놀이', '브런치카페', '수유실'],
     tip: '1층은 플랜테리어 카페와 수유실, 3층은 SKY PLAY PARK예요. 파스타·피자 브런치도 함께 팔아요.',
     booking: { label: '예약 없이 방문', detail: '카페이라 예약 없이 가요. 단체석·룸은 따로 문의해요.' },
     tips: [
@@ -494,6 +497,7 @@ window.PLACES = [
   {
     id: 'omuamua-farm',
     name: '오무아무아 팜투어',
+    photoLabel: '미니지프',
     kind: 'outdoor',
     lat: 36.9101483, lng: 128.3463466,
     region: '단양군 대강면',
@@ -535,6 +539,7 @@ window.PLACES = [
   {
     id: 'ganong-forest',
     name: '가농포레스트',
+    photoLabel: '숲 캠크닉',
     kind: 'outdoor',
     lat: 37.6273456, lng: 126.5974329,
     region: '김포시 대곶면',

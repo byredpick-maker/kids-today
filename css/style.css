@@ -454,25 +454,19 @@ main{min-height:100dvh;padding:0 16px 130px}
   line-height:1.55;
   letter-spacing:-.01em;
 }
-/* 친구들이 나란히 앉는 선반 — 평평한 바닥이 이 선에 정확히 붙는다 */
-.friends-shelf{
-  display:flex;
-  align-items:flex-end;
-  justify-content:space-around;
-  gap:2px;
-  margin:12px 0 0;
-  padding:0 2px;
-  border-bottom:2px solid #f0e6d0;
-}
-.friends-shelf>.friend{transform:scale(1.6);transform-origin:50% 100%}
+.friends-sub span{display:block}
+.friends-sub span+span{margin-top:3px}
+/* 친구들이 나란히 앉는 선반 — 한 마리씩 이름표를 달고 앉는다 */
 .friends-list{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:22px 12px;
-  margin:20px 0 0;
+  gap:24px 14px;
+  margin:32px 0 0;
   padding:0;
   list-style:none;
 }
+.friend-item{display:flex;flex-direction:column;align-items:flex-start}
+.friend-item>.friend{transform:scale(1.6);transform-origin:0 100%;margin:0 0 16px 2px}
 .friend-name{
   display:flex;
   align-items:center;
@@ -593,7 +587,7 @@ body.sheet-open{overflow:hidden}
 .handle{position:absolute;top:12px;left:calc(50% - 18px);width:36px;height:4px;border-radius:4px;background:#d6cfbf}
 .close{position:absolute;top:22px;right:12px}
 .icon-button{display:grid;place-items:center;min-width:48px;min-height:48px;border-radius:10px;color:#8b8476}
-.sheet h2{font-size:24px;letter-spacing:-1px;margin:8px 40px 15px 0}
+.sheet h2{font-family:Gaegu,"Noto Sans KR",sans-serif;font-weight:700;font-size:27px;line-height:1.3;letter-spacing:-1px;margin:8px 40px 15px 0}
 .muted{color:var(--muted);font-size:14px}
 .filter-heading{margin-top:22px;font-size:15px}
 .filter-heading small{color:var(--muted);margin-left:5px;font-size:11px;font-weight:400}

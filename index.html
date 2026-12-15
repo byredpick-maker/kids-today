@@ -40,10 +40,6 @@
           <svg aria-hidden="true" width="28" height="32" viewBox="0 0 32 36"><path d="M16 35S1 18 1 12a15 12 0 0 1 30 0c0 6-15 23-15 23" fill="#ff6038"></path><ellipse cx="11" cy="14" rx="4" ry="5" fill="white"></ellipse><ellipse cx="22" cy="14" rx="4" ry="5" fill="white"></ellipse><ellipse cx="12" cy="14" rx="2.5" ry="3.5"></ellipse><ellipse cx="21" cy="14" rx="2.5" ry="3.5"></ellipse><path d="M14 21q3 4 6 0" fill="none" stroke="#292622" stroke-width="1.8" stroke-linecap="round"></path></svg>
           <span>내 주변</span>
         </button>
-        <button type="button" id="ageBtn">
-          <svg aria-hidden="true" width="28" height="32" viewBox="0 0 32 36"><circle cx="16" cy="18" r="15" fill="#fff0ce"></circle><ellipse cx="11" cy="14" rx="4" ry="5" fill="white"></ellipse><ellipse cx="22" cy="14" rx="4" ry="5" fill="white"></ellipse><ellipse cx="12" cy="14" rx="2.5" ry="3.5"></ellipse><ellipse cx="21" cy="14" rx="2.5" ry="3.5"></ellipse><path d="M14 21q3 4 6 0" fill="none" stroke="#292622" stroke-width="1.8" stroke-linecap="round"></path><circle cx="6" cy="20" r="2" fill="#ffb397"></circle><circle cx="27" cy="20" r="2" fill="#ffb397"></circle></svg>
-          <span>아이 연령 +</span>
-        </button>
         <button type="button" id="filterBtn">
           <span class="filter-leaf"><span aria-hidden="true" class="friend green"></span></span>
           <span>조건<span class="chip-count" id="filterCount" hidden>0</span></span>
@@ -117,27 +113,25 @@
 
       <section class="friends-intro" aria-labelledby="friendsTitle">
         <h2 id="friendsTitle">우리 친구들</h2>
-        <p class="friends-sub">봄 꽃 · 여름 열매 · 가을 은행잎 · 겨울 잎사귀 — 사계절 내내 오늘 갈 곳을 함께 찾아요</p>
-        <div class="friends-shelf" aria-hidden="true">
-          <span class="friend red"></span>
-          <span class="friend purple"></span>
-          <span class="friend yellow"></span>
-          <span class="friend green"></span>
-        </div>
+        <p class="friends-sub"><span>봄 꽃 · 여름 열매 · 가을 은행잎 · 겨울 잎사귀</span><span>사계절 내내 오늘 갈 곳을 함께 찾아요</span></p>
         <ul class="friends-list">
           <li class="friend-item">
+            <span class="friend red" aria-hidden="true"></span>
             <span class="friend-name"><i class="dot red" aria-hidden="true"></i>콩닥이 <em>봄 · 꽃</em></span>
             <p>봄이면 제일 먼저 꽃 핀 곳을 알아봐요. 마음이 콩닥 뛰는 날엔 콩닥이가 앞장서요.</p>
           </li>
           <li class="friend-item">
+            <span class="friend purple" aria-hidden="true"></span>
             <span class="friend-name"><i class="dot purple" aria-hidden="true"></i>빼꼼이 <em>여름 · 열매</em></span>
             <p>여름엔 나무 그늘 밑에서 빼꼼히 살펴요. 주차가 편한지, 문은 닫는지 꼼꼼히 챙기지요.</p>
           </li>
           <li class="friend-item">
+            <span class="friend yellow" aria-hidden="true"></span>
             <span class="friend-name"><i class="dot yellow" aria-hidden="true"></i>찡긋이 <em>가을 · 은행잎</em></span>
             <p>가을엔 노란 은행잎처럼 찡긋 웃어요. 아이가 좋아할 곳을 찾으면 제일 먼저 알려 줘요.</p>
           </li>
           <li class="friend-item">
+            <span class="friend green" aria-hidden="true"></span>
             <span class="friend-name"><i class="dot green" aria-hidden="true"></i>쑥쑥이 <em>겨울 · 잎사귀</em></span>
             <p>겨울에도 잎이 파란 쑥쑥이는 추운 날에도 쑥쑥 크는 아이들을 위해 실내·산책길을 찾아와요.</p>
           </li>
@@ -204,6 +198,8 @@
       <button type="button" data-fv="all">전체</button>
       <button type="button" data-fv="indoor">실내</button>
       <button type="button" data-fv="outdoor">야외</button>
+      <button type="button" data-fv="stay">숙박</button>
+      <button type="button" data-fv="rental">대관</button>
     </div>
 
     <h3 class="filter-heading">비용</h3>

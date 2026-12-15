@@ -45,8 +45,10 @@
 
   var KIND_ICON = {
     '공원': '🌳', '산책': '🚶', '도서관': '📚', '박물관': '🏛',
-    '카페': '☕', '식당': '🍜', '체험': '🎡', '쇼핑': '🛒', '실내': '🏠'
+    '카페': '☕', '식당': '🍜', '체험': '🎡', '쇼핑': '🛒', '실내': '🏠',
+    '숙박': '🛏', '대관': '🎪'
   };
+  var KIND_LABEL = { indoor: '실내', outdoor: '야외', stay: '숙박', rental: '대관' };
   var detailId = null;
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -184,7 +186,7 @@
   /* 카드 태그는 2개 고정 — 모자라면 공간·비용으로 채운다 */
   function cardTags(p) {
     var list = (p.tags || []).slice(0, 2);
-    var fill = [p.kind === 'indoor' ? '실내' : '야외', p.fee === 'free' ? '무료' : '유료'];
+    var fill = [KIND_LABEL[p.kind] || '야외', p.fee === 'free' ? '무료' : '유료'];
     fill.forEach(function (t) {
       if (list.length < 2 && list.indexOf(t) === -1) list.push(t);
     });
@@ -202,7 +204,7 @@
     var tags = hashTags(cardTags(p), 2);
     var photo = p.photo
       ? '<img class="card-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)" loading="lazy">'
-      : '<span class="card-photo photo-soon tone' + (i % 4) + '"><span class="friend ' + FRIEND_COLORS[i % 4] + '"></span><b>' + esc(p.tags && p.tags[0] ? p.tags[0] : '사진') + '</b><em>사진 준비 중</em></span>';
+      : '<span class="card-photo photo-soon tone' + (i % 4) + '"><span class="friend ' + FRIEND_COLORS[i % 4] + '"></span><b>' + esc(p.photoLabel || p.name) + '</b><em>사진 준비 중</em></span>';
     return '<article class="place-card" data-card="' + esc(p.id) + '">' +
       '<button type="button" class="place-open" data-detail="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 자세히 보기">' +
         '<span class="photo-wrap">' + photo + (p.photo ? peekChar(i) : '') + '</span>' +
@@ -545,7 +547,7 @@
       '<h3 class="detail-name">' + esc(p.name) + '</h3>' +
       '<div class="detail-sub">' +
         '<span class="detail-chip dist">' + fmtDist(d) + '</span>' +
-        '<span class="detail-chip">' + (p.kind === 'indoor' ? '실내' : '야외') + '</span>' +
+        '<span class="detail-chip">' + (KIND_LABEL[p.kind] || '야외') + '</span>' +
         (p.fee === 'free' ? '<span class="detail-chip">무료</span>' : '') +
         (!isOpenToday(p) ? '<span class="detail-chip warn">오늘 휴무</span>' : '') +
       '</div>' +
@@ -842,10 +844,14 @@
       renderExplore();
       renderSaved();
       toast('내 위치 기준으로 거리를 다시 계산했어요');
-    }, function () {
+    }, function (err) {
       syncBase();
-      toast('위치를 못 찾았어요. 삼송역 기준으로 보여드릴게요.');
-    }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+      if (err && err.code === 1) {
+        toast('위치 권한이 꺼져 있어요. 아이폰 설정에서 위치를 허용하면 내 주변으로 볼 수 있어요.');
+      } else {
+        toast('위치를 못 찾았어요. 삼송역 기준으로 보여드릴게요.');
+      }
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }
 
   /* ── 로그인 (Supabase · 카카오) ── */
@@ -1171,7 +1177,6 @@
     }
 
     $('#filterBtn').addEventListener('click', function () { openFilter(false); });
-    $('#ageBtn').addEventListener('click', function () { openFilter(true); });
 
     $('#geoBtn').addEventListener('click', useMyLocation);
     $('#geoBtn2').addEventListener('click', useMyLocation);
