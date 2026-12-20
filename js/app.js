@@ -557,7 +557,7 @@
       quickActions(p) +
       reviewsHTML(p) +
       '<div class="detail-foot">' +
-        '<p class="detail-source">출처 · ' + esc(p.sourceName) + ' (' + esc(p.sourceChecked || '2026-12-03') + ' 확인). 사진은 디자인 시안용 이미지예요. 방문 전 영업시간을 한 번 더 확인해 주세요.</p>' +
+        '<p class="detail-source">출처 · ' + esc(p.sourceName) + ' (' + esc(p.sourceChecked || '2026-12-03') + ' 확인). 사진은 디자인 시안용 이미지예요. 운영 시간·요금·휴무일은 시기와 업체 사정에 따라 달라질 수 있으니, 방문 전 공식 안내를 한 번 더 확인해 주세요.</p>' +
         '<button type="button" class="fix-link" id="fixBtn">정보가 달라요</button>' +
       '</div>' +
       '<form class="fix-form" id="fixForm" hidden>' +
