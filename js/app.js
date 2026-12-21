@@ -463,7 +463,7 @@
     }).join('') + '</div>';
   }
 
-  /* 인스타 저장글식 3단 — 예약·꿀팁·코스 (없는 칸은 숨김) */
+  /* 저장 카드식 3단 — 예약·꿀팁·코스 (없는 칸은 숨김) */
   function infoBlocks(p) {
     var out = '';
     if (p.booking) {
@@ -557,7 +557,7 @@
       quickActions(p) +
       reviewsHTML(p) +
       '<div class="detail-foot">' +
-        '<p class="detail-source">출처 · ' + esc(p.sourceName) + ' (' + esc(p.sourceChecked || '2026-12-03') + ' 확인). 사진은 디자인 시안용 이미지예요. 운영 시간·요금·휴무일은 시기와 업체 사정에 따라 달라질 수 있으니, 방문 전 공식 안내를 한 번 더 확인해 주세요.</p>' +
+        '<p class="detail-source">' + (p.sourceName === '공식 안내 확인' ? '공식 안내 확인' : '출처 · ' + esc(p.sourceName || '공식 안내 확인')) + ' (' + esc(p.sourceChecked || '2026-12-03') + ' 기준). 사진은 디자인 시안용 이미지예요. 운영 시간·요금·휴무일은 시기와 업체 사정에 따라 달라질 수 있으니, 방문 전 공식 안내를 한 번 더 확인해 주세요.</p>' +
         '<button type="button" class="fix-link" id="fixBtn">정보가 달라요</button>' +
       '</div>' +
       '<form class="fix-form" id="fixForm" hidden>' +
