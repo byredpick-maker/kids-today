@@ -15,14 +15,14 @@
 
   /* friends-transparent.png 스프라이트의 친구들 — 카드 8자리 순환 */
   var PEEKS = [
-    { cls: 'p1', color: 'red' },      /* 1 빨강 왼아래 모서리 */
-    { cls: 'p2', color: 'purple' },   /* 2 보라 오른쪽 60% */
-    { cls: 'p3', color: 'yellow' },   /* 3 노랑 위 가장자리 */
-    { cls: 'p4', color: 'green' },    /* 4 초록 왼쪽 35% */
-    { cls: 'p5', color: 'red' },      /* 5 빨강 오른아래 */
-    { cls: 'p6', color: 'purple' },   /* 6 보라 왼위 */
-    { cls: 'p7', color: 'yellow' },   /* 7 노랑 오른위 */
-    { cls: 'p8', color: 'green' }     /* 8 초록 아래 살짝 오른쪽 */
+    { cls: 'p1', color: 'red' },      /* 1 아래 왼쪽 */
+    { cls: 'p2', color: 'purple' },   /* 2 오른쪽 62% */
+    { cls: 'p3', color: 'yellow' },   /* 3 위 가운데 */
+    { cls: 'p4', color: 'green' },    /* 4 아래 가운데 */
+    { cls: 'p5', color: 'red' },      /* 5 왼쪽 65% */
+    { cls: 'p6', color: 'purple' },   /* 6 위 왼쪽 */
+    { cls: 'p7', color: 'yellow' },   /* 7 오른쪽 34% */
+    { cls: 'p8', color: 'green' }     /* 8 왼쪽 28% */
   ];
 
   /* 사람별 캐릭터 한 마리 (헤더·이름 옆에 같은 친구가 나온다) */
@@ -203,7 +203,7 @@
     var fav = state.favorites.has(p.id);
     var tags = hashTags(cardTags(p), 2);
     var photo = p.photo
-      ? '<img class="card-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)" loading="lazy">'
+      ? '<img class="card-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진" loading="lazy">'
       : '<span class="card-photo photo-soon tone' + (i % 4) + '"><span class="friend ' + FRIEND_COLORS[i % 4] + '"></span><b>' + esc(p.photoLabel || p.name) + '</b><em>사진 준비 중</em></span>';
     return '<article class="place-card" data-card="' + esc(p.id) + '">' +
       '<button type="button" class="place-open" data-detail="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 자세히 보기">' +
@@ -212,7 +212,7 @@
           '<span class="card-title">' + esc(p.name) + CHEV + '</span>' +
           (p.region ? '<span class="card-region">' + esc(p.region) + '</span>' : '') +
           (tags ? '<span class="tags">' + tags + '</span>' : '') +
-          (p.photo ? '<span class="photo-note">사진은 시안용</span>' : '') +
+          (p.photo ? '<span class="photo-note">공식 사진</span>' : '') +
         '</span>' +
       '</button>' +
       '<button type="button" class="heart' + (fav ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-pressed="' + fav + '" aria-label="' + esc(p.name) + ' 찜하기">' + HEART_SVG + '</button>' +
@@ -327,13 +327,13 @@
       list.innerHTML = '<div class="empty">' +
         '<div class="empty-ico">' + emptyIcon() + '</div>' +
         '<h3>아직 담아둔 곳이 없어요</h3>' +
-        '<p>인스타 릴스에서 본 곳, 친구가 알려준 곳을<br>사진과 메모로 빠르게 담아두세요.</p>' +
+        '<p>가 보고 싶은 곳, 친구가 알려준 곳을<br>사진과 메모로 빠르게 담아두세요.</p>' +
         '<button type="button" class="btn primary" data-go="add">첫 장소 담기</button>' +
         '</div>';
       return;
     }
     list.innerHTML = state.userPlaces.map(function (p, i) { return mineCard(p, i); }).join('') +
-      '<button type="button" class="add-more" data-go="add">＋ 인스타에서 본 곳 담기</button>';
+      '<button type="button" class="add-more" data-go="add">＋ 새 장소 담기</button>';
   }
 
   function updateBadges() {
@@ -432,11 +432,12 @@
 
   /* ── 지도 링크 ── */
   function kakaoTo(p) {
+    if (p.kakaoUrl) return p.kakaoUrl;
     return 'https://map.kakao.com/link/to/' + encodeURIComponent(p.name) + ',' + p.lat + ',' + p.lng;
   }
 
   function naverSearch(p) {
-    return 'https://map.naver.com/p/search/' + encodeURIComponent(p.name + (p.region ? ' ' + p.region : ''));
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(p.name + ' ' + (p.address || p.region || ''));
   }
 
   /* ── 상세 ── */
@@ -542,7 +543,7 @@
     }).join('');
 
     return (p.photo
-        ? '<img class="detail-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진 (시안용)">'
+        ? '<img class="detail-photo" src="' + esc(p.photo) + '" alt="' + esc(p.name) + ' 사진">'
         : '<div class="detail-photo photo-soon"><span class="friend purple"></span><b>사진 준비 중</b><em>캡처를 올리면 이 자리에 사진이 들어가요</em></div>') +
       '<h3 class="detail-name">' + esc(p.name) + '</h3>' +
       '<div class="detail-sub">' +
@@ -557,7 +558,7 @@
       quickActions(p) +
       reviewsHTML(p) +
       '<div class="detail-foot">' +
-        '<p class="detail-source">' + (p.sourceName === '공식 안내 확인' ? '공식 안내 확인' : '출처 · ' + esc(p.sourceName || '공식 안내 확인')) + ' (' + esc(p.sourceChecked || '2026-12-03') + ' 기준). 사진은 디자인 시안용 이미지예요. 운영 시간·요금·휴무일은 시기와 업체 사정에 따라 달라질 수 있으니, 방문 전 공식 안내를 한 번 더 확인해 주세요.</p>' +
+        '<p class="detail-source">' + (p.sourceName === '공식 안내 확인' ? '공식 안내 확인' : '출처 · ' + esc(p.sourceName || '공식 안내 확인')) + ' (' + esc(p.sourceChecked || '2026-12-03') + ' 기준). ' + (p.photo ? (p.photoCredit ? '사진 출처 · ' + (p.photoSource ? '<a href="' + esc(p.photoSource) + '" target="_blank" rel="noopener">' + esc(p.photoCredit) + '</a>' : esc(p.photoCredit)) + '. ' : '사진은 공식 홈페이지·공공기관 제공 이미지예요. ') : '') + '운영 시간·요금·휴무일은 시기와 업체 사정에 따라 달라질 수 있으니, 방문 전 공식 안내를 한 번 더 확인해 주세요.</p>' +
         '<button type="button" class="fix-link" id="fixBtn">정보가 달라요</button>' +
       '</div>' +
       '<form class="fix-form" id="fixForm" hidden>' +
